@@ -126,8 +126,8 @@ const productSchema = z.object({
   /** Separate stock per option value, or one shared count. */
   trackVariants: z.boolean(),
   images: z.array(imageUrl).max(12, "Up to 12 photos per product."),
-  stone: z.enum(["none", "pearl", "zircon", "emerald", "ruby"]),
-  tint: z.string().regex(/^#[0-9a-f]{6}$/i, "Tint must be a hex colour like #f4ede3."),
+  connectivity: z.enum(["bluetooth", "wifi", "usb-c", "none"]),
+  tint: z.string().regex(/^#[0-9a-f]{6}$/i, "Tint must be a hex colour like #e9ebe8."),
   bestseller: z.boolean(),
   isNew: z.boolean(),
   active: z.boolean(),
@@ -163,8 +163,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     variants: values.map((value, i) => ({ value, stock: stocks[i] || "0" })).filter((v) => v.value.trim()),
     trackVariants: formData.get("trackVariants") === "on",
     images: all("images").filter(Boolean),
-    stone: get("stone") || "none",
-    tint: get("tint") || "#f4ede3",
+    connectivity: get("connectivity") || "none",
+    tint: get("tint") || "#e9ebe8",
     bestseller: formData.get("bestseller") === "on",
     isNew: formData.get("isNew") === "on",
     active: formData.get("active") === "on",
@@ -289,7 +289,7 @@ export async function receiveStock(_prev: FormState, formData: FormData): Promis
   const { unitCost, supplier, note } = parsed.data;
   const lines = parsed.data.lines.filter((l) => l.qty > 0);
   const total = lines.reduce((n, l) => n + l.qty, 0);
-  if (!total) return { error: "Enter how many pieces you received." };
+  if (!total) return { error: "Enter how many units you received." };
 
   const { products } = await collections();
   const p = await products.findOne({ _id });
@@ -306,7 +306,7 @@ export async function receiveStock(_prev: FormState, formData: FormData): Promis
   await products.updateOne({ _id }, { $set: { costPrice: round2(avg), ...(supplier ? { supplier } : {}), updatedAt: new Date() } });
   await logMoves(moves);
   updateTag(PRODUCTS_TAG);
-  return { error: undefined, message: `Added ${total} ${total === 1 ? "piece" : "pieces"}. Average cost is now ${formatCost(round2(avg))}.` };
+  return { error: undefined, message: `Added ${total} ${total === 1 ? "unit" : "units"}. Average cost is now ${formatCost(round2(avg))}.` };
 }
 
 const adjustSchema = z.object({

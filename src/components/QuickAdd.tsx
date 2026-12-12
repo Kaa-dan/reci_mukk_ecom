@@ -30,20 +30,20 @@ export function QuickAdd({ slug, name, price, art, option, variants }: Props) {
       <button
         type="button"
         onClick={() => (option ? setOpen((o) => !o) : add())}
-        className="absolute bottom-2 right-2 flex h-10 w-10 sm:bottom-3 sm:right-3 items-center justify-center rounded-full bg-ivory/95 shadow-sm transition-transform active:scale-95 pointer-fine:hidden"
+        className="absolute bottom-2 right-2 flex h-10 w-10 sm:bottom-3 sm:right-3 items-center justify-center rounded-full bg-paper/95 shadow-sm transition-transform active:scale-95 pointer-fine:hidden"
         aria-label={`Quick add ${name}`}
         aria-expanded={option ? open : undefined}
       >
         <Icon name={open ? "close" : "plus"} className="h-4 w-4" />
       </button>
       <div
-        className={`absolute inset-x-2 bottom-14 bg-ivory/95 backdrop-blur sm:inset-x-3 sm:bottom-15 pointer-fine:bottom-3 transition-all duration-500 ease-[var(--ease-lux)] ${
+        className={`absolute inset-x-2 bottom-14 overflow-hidden rounded-xl bg-paper/95 backdrop-blur sm:inset-x-3 sm:bottom-15 pointer-fine:bottom-3 transition-all duration-500 ease-[var(--ease-lux)] ${
           open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
         } pointer-fine:pointer-events-none pointer-fine:visible pointer-fine:translate-y-3 pointer-fine:opacity-0 pointer-fine:group-focus-within:pointer-events-auto pointer-fine:group-hover:pointer-events-auto pointer-fine:group-focus-within:translate-y-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100 ${open ? "" : "invisible"}`}
       >
         {option ? (
           <div className="p-3">
-            <p className="text-center text-[0.65rem] uppercase tracking-[0.18em] text-muted">Quick add · {option.name}</p>
+            <p className="text-center text-[0.7rem] font-medium text-muted">Quick add · {option.name}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-1.5">
               {option.values.map((v) => (
                 <button
@@ -51,7 +51,7 @@ export function QuickAdd({ slug, name, price, art, option, variants }: Props) {
                   type="button"
                   onClick={() => add(v)}
                   disabled={stockFor({ stock: 1, variants }, v) <= 0}
-                  className="min-h-9 min-w-10 border border-line px-2.5 py-1.5 text-xs transition-colors hover:border-ink hover:bg-ink hover:text-ivory disabled:pointer-events-none disabled:text-muted/60 disabled:line-through"
+                  className="min-h-9 min-w-10 rounded-xl border border-line px-2.5 py-1.5 text-xs transition-colors hover:border-ink hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:text-muted/60 disabled:line-through"
                   aria-label={`Add ${name}, ${option.name} ${v}${stockFor({ stock: 1, variants }, v) <= 0 ? " (sold out)" : ""}`}
                 >
                   {v}
@@ -63,7 +63,7 @@ export function QuickAdd({ slug, name, price, art, option, variants }: Props) {
           <button
             type="button"
             onClick={() => add()}
-            className="w-full py-3 text-[0.7rem] uppercase tracking-[0.2em] transition-colors hover:bg-ink hover:text-ivory"
+            className="w-full py-3 text-[0.8rem] font-medium transition-colors hover:bg-ink hover:text-paper"
           >
             Quick add
           </button>

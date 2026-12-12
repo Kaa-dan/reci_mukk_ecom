@@ -34,7 +34,7 @@ export function ReceiveStockForm({ id, optionName, variants, supplier, costPrice
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={labelCls}>
-          Cost per piece (₹)
+          Cost per unit (₹)
           <input name="unitCost" type="number" inputMode="decimal" min={0} step="0.01" required defaultValue={costPrice} className={inputCls} />
           <span className={hintCls}>Your average cost is recalculated from this.</span>
         </label>

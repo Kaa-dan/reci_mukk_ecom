@@ -28,7 +28,7 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
       <div className="relative -mx-5 sm:-mx-8 lg:hidden">
         <div ref={track} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain sm:scroll-px-8 sm:gap-3 sm:px-8" aria-label={`${label} images`}>
           {slides.map((s, n) => (
-            <div key={n} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-cream sm:w-[58%] sm:snap-start md:w-[48%]">
+            <div key={n} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-mist sm:w-[58%] sm:snap-start md:w-[48%]">
               {s}
             </div>
           ))}
@@ -59,7 +59,7 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
                 type="button"
                 onClick={() => setI(n)}
                 onMouseEnter={() => setI(n)}
-                className={`relative block aspect-[4/5] w-full overflow-hidden bg-cream transition-opacity ${i === n ? "opacity-100 ring-1 ring-ink ring-offset-2 ring-offset-ivory" : "opacity-60 hover:opacity-100"}`}
+                className={`relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-mist transition-opacity ${i === n ? "opacity-100 ring-1 ring-ink ring-offset-2 ring-offset-paper" : "opacity-60 hover:opacity-100"}`}
                 aria-label={`Show image ${n + 1}`}
                 aria-current={i === n}
               >
@@ -69,7 +69,7 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
           ))}
         </ul>
         <div
-          className="relative aspect-[4/5] cursor-zoom-in overflow-hidden bg-cream"
+          className="relative aspect-[4/5] cursor-zoom-in overflow-hidden rounded-2xl bg-mist"
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
@@ -86,7 +86,7 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
               {s}
             </div>
           ))}
-          <span className="pointer-events-none absolute bottom-4 right-4 hidden bg-ivory/80 pointer-fine:block px-2.5 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+          <span className="pointer-events-none absolute bottom-4 right-4 hidden bg-paper/80 pointer-fine:block px-2.5 py-1 text-[0.7rem] font-medium text-muted">
             Hover to zoom
           </span>
         </div>

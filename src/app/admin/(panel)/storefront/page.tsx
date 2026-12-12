@@ -13,7 +13,7 @@ export default async function StorefrontPage() {
   const { banners, settings } = await collections();
   const [list, s] = await Promise.all([banners.find().sort({ position: 1, createdAt: 1 }).toArray(), settings.findOne({ _id: "site" })]);
   const now = new Date();
-  const small = "flex h-9 min-w-9 items-center justify-center border border-line bg-white px-2 text-xs hover:border-ink disabled:opacity-30";
+  const small = "flex h-9 min-w-9 items-center justify-center rounded-xl border border-line bg-white px-2 text-xs hover:border-ink disabled:opacity-30";
 
   return (
     <>
@@ -31,12 +31,12 @@ export default async function StorefrontPage() {
                 const live = b.active && (!b.startsAt || b.startsAt <= now) && (!b.endsAt || b.endsAt > now);
                 return (
                   <li key={id} className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap sm:gap-4">
-                    <Link href={`/admin/storefront/banners/${id}`} className="relative block aspect-[2/1] w-32 shrink-0 overflow-hidden bg-cream sm:w-40">
+                    <Link href={`/admin/storefront/banners/${id}`} className="relative block aspect-[2/1] w-32 shrink-0 overflow-hidden rounded-2xl bg-mist sm:w-40">
                       {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail */}
                       <img src={b.image} alt="" className="h-full w-full object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/admin/storefront/banners/${id}`} className="font-serif text-lg leading-tight hover:underline">{b.title}</Link>
+                      <Link href={`/admin/storefront/banners/${id}`} className="font-display text-lg leading-tight hover:underline">{b.title}</Link>
                       <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                         {live ? <Badge tone="green">Showing</Badge> : !b.active ? <Badge>Off</Badge> : b.startsAt && b.startsAt > now ? <Badge tone="sky">Scheduled</Badge> : <Badge>Ended</Badge>}
                         {b.startsAt && <span>from {formatDate(b.startsAt)}</span>}
@@ -65,7 +65,7 @@ export default async function StorefrontPage() {
               })}
             </ul>
           ) : (
-            <p className="border border-dashed border-line p-6 text-center text-sm text-muted">No banners yet. Add one for a sale, a new collection or a festival.</p>
+            <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">No banners yet. Add one for a sale, a new collection or a festival.</p>
           )}
         </Card>
 

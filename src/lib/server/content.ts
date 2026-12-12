@@ -8,9 +8,8 @@ export const CONTENT_TAG = "content";
 
 export const defaultAnnouncements = [
   `Free shipping on orders over ${formatPrice(site.freeShippingThreshold)}`,
-  "Anti-tarnish promise on every piece",
-  "Gift-ready in our signature box",
-  "Cash on delivery available across India",
+  "Cash on delivery available",
+  "7-day returns on unused products",
 ];
 
 export type HeroBanner = {

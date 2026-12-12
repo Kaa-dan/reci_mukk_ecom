@@ -1,17 +1,18 @@
 // Brand-wide settings. Change these in one place.
 export const site = {
-  name: "Jorzz Aura",
-  tagline: "Anti-tarnish, hypoallergenic, 18K gold plated jewellery",
+  name: "Recimukk",
+  tagline: "Everyday gadgets, plainly explained",
   description:
-    "Everyday demi-fine jewellery that keeps its glow. Anti-tarnish, hypoallergenic and plated in 18K gold.",
+    "Audio, wearables, charging, smart home and desk gear, with the specs that matter up front.",
   currency: "INR",
   locale: "en-IN",
   freeShippingThreshold: 999,
   shippingFee: 79,
   codEnabled: true,
   codFee: 49, // extra charge for cash on delivery; set 0 to waive
-  instagram: "https://instagram.com/",
-  email: "hello@example.com",
+  // Leave blank to hide the link until you have an address to show.
+  instagram: "",
+  email: "",
 };
 
 const formatter = new Intl.NumberFormat(site.locale, {
@@ -24,29 +25,12 @@ export function formatPrice(amount: number) {
   return formatter.format(amount);
 }
 
-// The three promises the brand is built on. Shown on the home page,
-// product pages and the care guide.
+// What shoppers can count on. Shown on the home page and the help page.
 export const promises = [
-  {
-    title: "Anti-tarnish",
-    text: "A protective coat locks in the colour, so it won't turn green or fade with daily wear.",
-    icon: "shield",
-  },
-  {
-    title: "Hypoallergenic",
-    text: "Nickel-free and lead-free. Made for sensitive skin and all-day comfort.",
-    icon: "leaf",
-  },
-  {
-    title: "18K gold plated",
-    text: "A rich layer of 18K gold for the warm glow of fine jewellery, without the price.",
-    icon: "spark",
-  },
-  {
-    title: "Gift-ready",
-    text: "Every piece arrives in a signature Jorzz Aura box with a care pouch.",
-    icon: "gift",
-  },
+  { title: "Specs up front", text: "Battery, ports and compatibility are listed on every product, before the marketing.", icon: "list" },
+  { title: "Free shipping", text: `Free on orders over ${formatPrice(site.freeShippingThreshold)}. Below that it's ${formatPrice(site.shippingFee)}.`, icon: "truck" },
+  { title: "Cash on delivery", text: "Pay when it reaches your door.", icon: "wallet" },
+  { title: "7-day returns", text: "Not right for you? Send it back unused in its original box within 7 days.", icon: "return" },
 ] as const;
 
 const costFormatter = new Intl.NumberFormat(site.locale, {

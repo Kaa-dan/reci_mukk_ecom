@@ -21,7 +21,9 @@ type IconName =
   | "box"
   | "return"
   | "lock"
-  | "star";
+  | "star"
+  | "list"
+  | "wallet";
 
 const paths: Record<IconName, React.ReactNode> = {
   shield: <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3zm-3 9l2 2 4-4" />,
@@ -46,6 +48,8 @@ const paths: Record<IconName, React.ReactNode> = {
   box: <path d="M4 8l8-4 8 4v8l-8 4-8-4V8zm0 0l8 4 8-4m-8 4v8" />,
   return: <path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-3" />,
   lock: <path d="M6 11h12v9H6v-9zm2 0V8a4 4 0 018 0v3" />,
+  list: <path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11" />,
+  wallet: <path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H5a1 1 0 01-1-1V7zm0 0l11-3v3m1 7h.01" />,
   star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" />,
 };
 
@@ -55,7 +59,7 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.4}
+      strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

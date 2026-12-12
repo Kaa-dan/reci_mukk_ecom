@@ -22,13 +22,13 @@ export function AdminNav({ storeUrl }: { storeUrl?: string }) {
           key={n.href}
           href={n.href}
           aria-current={isOn(n.href) ? "page" : undefined}
-          className="shrink-0 px-3 py-2.5 text-sm text-ivory/75 hover:bg-ivory/10 hover:text-ivory aria-[current=page]:bg-ivory/15 aria-[current=page]:text-ivory md:py-2"
+          className="shrink-0 px-3 py-2.5 text-sm text-paper/75 hover:bg-paper/10 hover:text-paper aria-[current=page]:bg-paper/15 aria-[current=page]:text-paper md:py-2"
         >
           {n.label}
         </Link>
       ))}
       {storeUrl && (
-        <a href={storeUrl} className="shrink-0 px-3 py-2.5 text-sm text-ivory/55 hover:text-ivory md:mt-4 md:py-2">View store ↗</a>
+        <a href={storeUrl} className="shrink-0 px-3 py-2.5 text-sm text-paper/55 hover:text-paper md:mt-4 md:py-2">View store ↗</a>
       )}
     </nav>
   );

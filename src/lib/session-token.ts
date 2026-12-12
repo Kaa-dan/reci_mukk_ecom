@@ -1,7 +1,7 @@
 // Admin session token (HS256 JWT). Shared by src/proxy.ts and server code.
 import { SignJWT, jwtVerify } from "jose";
 
-export const SESSION_COOKIE = "ja_admin";
+export const SESSION_COOKIE = "rm_admin";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 function key() {
@@ -34,4 +34,16 @@ export async function verifySession(token: string | undefined) {
 
 export function adminHost() {
   return (process.env.ADMIN_HOST || "admin.localhost:3000").toLowerCase();
+}
+
+/**
+ * True when the shop and the admin share one address (ADMIN_HOST is the host of
+ * SITE_URL), e.g. on a single *.netlify.app site before a custom domain exists.
+ */
+export function sharedHost() {
+  try {
+    return new URL(process.env.SITE_URL ?? "").host.toLowerCase() === adminHost();
+  } catch {
+    return false;
+  }
 }

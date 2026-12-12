@@ -1,11 +1,11 @@
-# Jorzz Aura
+# Recimukk
 
-Custom storefront + admin for Jorzz Aura. One Next.js 16 app (App Router, Cache Components),
+Gadget shop: custom storefront + admin for Recimukk. One Next.js 16 app (App Router, Cache Components),
 MongoDB, Razorpay. No hosted commerce platform.
 
 ```
-jorzzaura.com             storefront, checkout, /api/razorpay/webhook
-admin.jorzzaura.com/admin admin panel (orders, products), login required
+recimukk.com             storefront, checkout, /api/razorpay/webhook
+admin.recimukk.com/admin admin panel (orders, products), login required
 ```
 
 ## Run locally
@@ -35,7 +35,7 @@ npm run dev
 | Orders | `src/lib/server/orders.ts`: `markPaid` is idempotent; stock is decremented once per order (`stockCommitted` claim) and never below 0; cancelling in admin restocks |
 | Razorpay webhook | `src/app/api/razorpay/webhook/route.ts`: HMAC-verified, handles `payment.captured` / `order.paid`. The source of truth if the customer closes the tab. |
 | Brand settings | `src/lib/site.ts` (currency, shipping fee, free-shipping threshold, COD on/off and fee) |
-| Collections | `products`, `orders`, `admins`, `counters` (order numbers JA1001…). Indexes are created by `npm run db:seed`. |
+| Collections | `products`, `orders`, `admins`, `counters` (order numbers RM1001…). Indexes are created by `npm run db:seed`. |
 
 ## Razorpay setup
 
@@ -47,11 +47,13 @@ Until keys are set, checkout offers cash on delivery only.
 
 ## Deploy
 
-- Point `jorzzaura.com` and `admin.jorzzaura.com` at the same deployment.
-- Env: `ADMIN_HOST=admin.jorzzaura.com`, `SITE_URL=https://jorzzaura.com`, plus the Mongo/Razorpay/session vars.
+- Hosted on Netlify (`netlify.toml`); pushing is separate from deploying: `netlify deploy --build --prod`.
+- With one address (no custom domain), set `ADMIN_HOST` to the host of `SITE_URL`; the admin is then at `<SITE_URL>/admin`.
+- With a domain, point `recimukk.com` and `admin.recimukk.com` at the same deployment.
+- Env: `ADMIN_HOST=admin.recimukk.com`, `SITE_URL=https://recimukk.com`, plus the Mongo/Razorpay/session vars.
 - MongoDB Atlas works as-is. Use a replica set (Atlas default) if you later add multi-document transactions.
 
 ## Not built yet
 
-Image upload (the admin takes an image URL; add S3/Cloudinary/R2), order emails/WhatsApp, Shiprocket,
-discount codes, GST invoices, customer accounts, search.
+Order emails/WhatsApp, Shiprocket,
+GST invoices, customer accounts.

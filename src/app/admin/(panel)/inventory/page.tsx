@@ -71,7 +71,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
             <Link
               key={f.key}
               href={f.key === "all" ? "/admin/inventory" : `/admin/inventory?filter=${f.key}`}
-              className={`shrink-0 border px-3 py-2 text-xs uppercase tracking-[0.12em] ${f.key === key ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
+              className={`shrink-0 border px-3 py-2 text-xs font-medium ${f.key === key ? "border-ink bg-ink text-paper" : "border-line bg-white"}`}
             >
               {f.label}
             </Link>
@@ -79,7 +79,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
         </div>
         <form className="lg:ml-auto">
           {key !== "all" && <input type="hidden" name="filter" value={key} />}
-          <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Search name, SKU, supplier" aria-label="Search inventory" className="w-full border border-line bg-white px-3 py-2 text-sm lg:w-72" />
+          <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Search name, SKU, supplier" aria-label="Search inventory" className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm lg:w-72" />
         </form>
       </div>
 
@@ -100,10 +100,10 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
             {list.map((p) => {
               const l = level(p);
               return (
-                <tr key={p.id} className="hover:bg-ivory">
+                <tr key={p.id} className="hover:bg-paper">
                   <td className="p-3">
                     <Link href={`/admin/inventory/${p.id}`} className="flex items-center gap-3 hover:underline">
-                      <span className="relative block h-12 w-10 shrink-0 overflow-hidden bg-cream"><ProductArt product={{ ...toArtInfo(p), images: p.images }} sizes="40px" /></span>
+                      <span className="relative block h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-mist"><ProductArt product={{ ...toArtInfo(p), images: p.images }} sizes="40px" /></span>
                       <span className="min-w-0">
                         <span className="font-medium">{p.name}</span>
                         <span className="block text-xs text-muted">{[p.sku, p.supplier].filter(Boolean).join(" · ") || "No SKU"}</span>

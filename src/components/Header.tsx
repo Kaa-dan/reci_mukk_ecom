@@ -18,13 +18,13 @@ export const navLinks = [
 export const edits = [
   { href: "/shop?edit=bestsellers", label: "Bestsellers" },
   { href: "/shop?edit=new", label: "New arrivals" },
-  { href: "/shop?edit=gifts", label: "Gifts under ₹1,500" },
+  { href: "/shop?edit=budget", label: "Under ₹2,000" },
 ];
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`whitespace-nowrap font-serif uppercase leading-none ${className || "tracking-[0.3em]"}`} aria-label={`${site.name} home`}>
-      Jorzz <span className="text-gold-dark">Aura</span>
+    <Link href="/" className={`whitespace-nowrap font-display leading-none ${className}`} aria-label={`${site.name} home`}>
+      {site.name}<span className="text-signal">.</span>
     </Link>
   );
 }
@@ -37,11 +37,11 @@ export async function Header() {
     name: p.name,
     price: p.price,
     category: p.category,
-    stone: p.stone,
-    art: { slug: p.slug, name: p.name, category: p.category, stone: p.stone, tint: p.tint, image: p.image },
+    connectivity: p.connectivity,
+    art: { slug: p.slug, name: p.name, category: p.category, connectivity: p.connectivity, tint: p.tint, image: p.image },
   }));
 
-  const navItem = "link-u py-1 text-[0.72rem] uppercase tracking-[0.2em]";
+  const navItem = "link-u py-1 text-[0.8rem] font-medium";
 
   return (
     <>
@@ -58,11 +58,11 @@ export async function Header() {
                 <li className="group/mega flex h-full items-center">
                   <Link href="/shop" className={navItem}>Shop</Link>
                   {/* Mega menu: opens on hover or keyboard focus */}
-                  <div className="invisible absolute inset-x-0 top-full border-t border-line bg-ivory opacity-0 shadow-[0_30px_40px_-30px_rgba(42,35,32,0.3)] transition-[opacity,visibility] duration-300 group-focus-within/mega:visible group-focus-within/mega:opacity-100 group-hover/mega:visible group-hover/mega:opacity-100">
+                  <div className="invisible absolute inset-x-0 top-full border-t border-line bg-paper opacity-0 shadow-[0_30px_40px_-30px_rgba(20,23,26,0.3)] transition-[opacity,visibility] duration-300 group-focus-within/mega:visible group-focus-within/mega:opacity-100 group-hover/mega:visible group-hover/mega:opacity-100">
                     <div className="mx-auto grid max-w-[90rem] grid-cols-[1fr_1fr_2fr] gap-12 px-8 py-10">
                       <div>
                         <p className="eyebrow">Categories</p>
-                        <ul className="mt-5 space-y-3 font-serif text-2xl">
+                        <ul className="mt-5 space-y-3 font-display text-2xl">
                           {categories.map((c) => (
                             <li key={c.slug}>
                               <Link href={`/collections/${c.slug}`} className="link-u">{c.name}</Link>
@@ -71,7 +71,7 @@ export async function Header() {
                         </ul>
                       </div>
                       <div>
-                        <p className="eyebrow">Edits</p>
+                        <p className="eyebrow">Picks</p>
                         <ul className="mt-5 space-y-3 text-sm">
                           {edits.map((e) => (
                             <li key={e.href}><Link href={e.href} className="link-u">{e.label}</Link></li>
@@ -80,21 +80,21 @@ export async function Header() {
                         </ul>
                         <p className="eyebrow mt-10">Help</p>
                         <ul className="mt-5 space-y-3 text-sm">
-                          <li><Link href="/care" className="link-u">Care guide &amp; FAQ</Link></li>
-                          <li><Link href="/about" className="link-u">Our story</Link></li>
+                          <li><Link href="/help" className="link-u">Help &amp; FAQ</Link></li>
+                          <li><Link href="/about" className="link-u">About</Link></li>
                         </ul>
                       </div>
                       <ul className="grid grid-cols-2 gap-5">
                         {featured.map((p) => (
                           <li key={p.slug}>
                             <Link href={`/products/${p.slug}`} className="group/f block">
-                              <div className="relative aspect-[4/5] overflow-hidden bg-cream">
+                              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
                                 <div className="relative h-full w-full transition-transform duration-700 ease-[var(--ease-lux)] group-hover/f:scale-105">
                                   <ProductArt product={p} sizes="20vw" />
                                 </div>
                               </div>
-                              <p className="mt-3 font-serif text-lg">{p.name}</p>
-                              <p className="text-[0.7rem] uppercase tracking-[0.16em] text-muted">Bestseller · {formatPrice(p.price)}</p>
+                              <p className="mt-3 font-display text-lg">{p.name}</p>
+                              <p className="text-[0.8rem] font-medium text-muted">Bestseller · {formatPrice(p.price)}</p>
                             </Link>
                           </li>
                         ))}
@@ -104,17 +104,17 @@ export async function Header() {
                 </li>
                 <li><Link href="/shop?edit=new" className={navItem}>New in</Link></li>
                 <li><Link href="/shop?edit=bestsellers" className={navItem}>Bestsellers</Link></li>
-                <li><Link href="/shop?edit=gifts" className={navItem}>Gifts</Link></li>
+                <li><Link href="/shop?edit=budget" className={navItem}>Under ₹2,000</Link></li>
               </ul>
             </nav>
           </div>
 
-          <Logo className="text-lg tracking-[0.22em] min-[400px]:text-xl min-[400px]:tracking-[0.3em] sm:text-[1.65rem]" />
+          <Logo className="text-lg min-[400px]:text-xl sm:text-[1.65rem]" />
 
           {/* Right: utilities */}
           <div className="-mr-2 flex items-center justify-end sm:mr-0 sm:gap-2">
-            <Link href="/care" className={`${navItem} mr-5 hidden xl:inline`}>Care</Link>
-            <Link href="/about" className={`${navItem} mr-5 hidden xl:inline`}>Our story</Link>
+            <Link href="/help" className={`${navItem} mr-5 hidden xl:inline`}>Help</Link>
+            <Link href="/about" className={`${navItem} mr-5 hidden xl:inline`}>About</Link>
             <SearchButton items={searchIndex} />
             <CartButton />
           </div>

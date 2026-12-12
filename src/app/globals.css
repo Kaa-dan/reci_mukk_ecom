@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
-/* Jorzz Aura palette: warm ivory, champagne gold, soft blush, espresso ink */
+/* Recimukk palette: cool paper, graphite ink, one signal orange */
 @theme {
-  --color-ivory: #fbf8f3;
-  --color-cream: #f4ede3;
-  --color-blush: #ecdcd0;
-  --color-gold: #b08d57;
-  --color-gold-dark: #85663a;
-  --color-ink: #2a2320;
-  --color-muted: #6b6058;
-  --color-line: #e6dccf;
-  --color-stone: #ebe2d7;
-  --color-sand: #d9c8b4;
+  --color-paper: #f7f8f7;
+  --color-mist: #e9ebe8;
+  --color-wash: #ffdccb;
+  --color-signal: #ff5a1f;
+  --color-signal-dark: #b93a08; /* signal for text: passes AA on paper */
+  --color-ink: #14171a;
+  --color-muted: #5b6166;
+  --color-line: #d8dcd9;
 
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Headings use the same family, set wide and tight */
+@layer components {
+  .font-display {
+    font-stretch: 116%;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+  }
 }
 
 html {
@@ -29,7 +36,7 @@ html {
 }
 
 /* Even line lengths in headings, no lone last words in body copy */
-h1, h2, h3, .eyebrow {
+h1, h2, h3 {
   text-wrap: balance;
 }
 p, li, blockquote {
@@ -51,20 +58,19 @@ label {
 }
 
 body {
-  background: var(--color-ivory);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: var(--color-blush);
+  background: var(--color-wash);
 }
 
 .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-gold-dark);
+  font-size: 0.85rem;
+  font-weight: 550;
+  color: var(--color-signal-dark);
 }
 
 .btn {
@@ -74,24 +80,23 @@ body {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.9rem 1.75rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 560;
   transition: background-color 0.35s var(--ease-lux), color 0.35s var(--ease-lux), border-color 0.35s var(--ease-lux);
 }
 /* Tighter buttons on phones so labels stay on one line */
 @media (max-width: 639px) {
   .btn {
     padding: 0.9rem 1.25rem;
-    letter-spacing: 0.14em;
   }
 }
 .btn-dark {
   background: var(--color-ink);
-  color: var(--color-ivory);
+  color: var(--color-paper);
 }
 .btn-dark:hover {
-  background: var(--color-gold-dark);
+  background: var(--color-signal-dark);
 }
 .btn-outline {
   border: 1px solid var(--color-ink);
@@ -99,16 +104,16 @@ body {
 }
 .btn-outline:hover {
   background: var(--color-ink);
-  color: var(--color-ivory);
+  color: var(--color-paper);
 }
 
 .btn-light {
-  background: var(--color-ivory);
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 .btn-light:hover {
   background: var(--color-ink);
-  color: var(--color-ivory);
+  color: var(--color-paper);
 }
 
 /* Underline that draws in from the left on hover */

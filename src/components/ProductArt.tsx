@@ -1,99 +1,166 @@
 import Image from "next/image";
-import type { Product, ProductArtInfo } from "@/lib/products";
+import type { CategorySlug, ProductArtInfo } from "@/lib/products";
 import { productImages } from "@/lib/renders";
 
-// Placeholder artwork drawn in SVG, so the store looks finished before
-// photography is ready. As soon as a product has `image`, the photo is used.
+// Gadget illustrations drawn in SVG, so the store looks finished before
+// photography is ready. As soon as a product has a photo, the photo is used.
 
-const stoneFill: Record<NonNullable<Product["stone"]>, string> = {
-  none: "",
-  pearl: "#fbf4ec",
-  zircon: "#f6f6fb",
-  emerald: "#2f7d5b",
-  ruby: "#b3263e",
-};
+const C = { mist: "#e9ebe8", body: "#24292d", dark: "#14171a", edge: "#3c4349", light: "#f7f8f7", grey: "#b9c0c2", mid: "#8b9396", signal: "#ff5a1f" };
 
-function Stone({ x, y, r, stone, id }: { x: number; y: number; r: number; stone: Product["stone"]; id: string }) {
-  if (!stone || stone === "none") return null;
-  return (
+const drawings = {
+  earbuds: (
     <g>
-      <circle cx={x} cy={y} r={r + 4} fill={`url(#${id})`} />
-      <circle cx={x} cy={y} r={r} fill={stoneFill[stone]} stroke="#00000014" />
-      <circle cx={x - r / 3} cy={y - r / 3} r={r / 4} fill="#ffffffcc" />
+      {[{ x: 138, f: 1 }, { x: 262, f: -1 }].map(({ x, f }) => (
+        <g key={x} transform={`translate(${x} 0) scale(${f} 1)`}>
+          <rect x={-2} y={128} width={30} height={112} rx={15} fill={C.body} />
+          <circle cx={2} cy={136} r={38} fill={C.body} />
+          <ellipse cx={-28} cy={144} rx={17} ry={22} fill={C.grey} />
+          <circle cx={10} cy={130} r={11} fill={C.edge} />
+          <rect x={8} y={222} width={10} height={5} rx={2.5} fill={C.signal} />
+        </g>
+      ))}
+      <rect x={92} y={276} width={216} height={126} rx={56} fill={C.light} />
+      <path d="M92 326h216" stroke={C.grey} strokeWidth={3} />
+      <rect x={180} y={320} width={40} height={12} rx={6} fill={C.grey} />
+      <circle cx={200} cy={358} r={5} fill={C.signal} />
     </g>
-  );
-}
+  ),
+  headphones: (
+    <g>
+      <path d="M96 288v-40a104 104 0 01208 0v40" fill="none" stroke={C.body} strokeWidth={26} />
+      <path d="M118 176a104 104 0 01164 0" fill="none" stroke={C.edge} strokeWidth={10} strokeLinecap="round" />
+      <rect x={62} y={258} width={74} height={126} rx={36} fill={C.body} />
+      <rect x={264} y={258} width={74} height={126} rx={36} fill={C.body} />
+      <rect x={120} y={268} width={30} height={106} rx={15} fill={C.light} />
+      <rect x={250} y={268} width={30} height={106} rx={15} fill={C.light} />
+      <circle cx={92} cy={321} r={13} fill={C.signal} />
+      <circle cx={302} cy={321} r={13} fill={C.edge} />
+    </g>
+  ),
+  speaker: (
+    <g>
+      <path d="M256 146c58-30 78 24 46 62" fill="none" stroke={C.signal} strokeWidth={13} strokeLinecap="round" />
+      <rect x={92} y={142} width={216} height={252} rx={54} fill={C.body} />
+      {Array.from({ length: 9 }, (_, r) =>
+        Array.from({ length: 9 }, (_, c) => <circle key={`${r}-${c}`} cx={128 + c * 18} cy={206 + r * 18} r={4} fill={C.edge} />),
+      )}
+      <rect x={164} y={160} width={72} height={18} rx={9} fill={C.edge} />
+      <circle cx={178} cy={169} r={3.5} fill={C.light} /><circle cx={200} cy={169} r={3.5} fill={C.light} /><circle cx={222} cy={169} r={3.5} fill={C.signal} />
+    </g>
+  ),
+  watch: (
+    <g>
+      <path d="M150 168l14-100h72l14 100M150 332l14 100h72l14-100" fill={C.signal} />
+      <rect x={300} y={226} width={14} height={36} rx={6} fill={C.edge} />
+      <circle cx={200} cy={250} r={106} fill={C.body} />
+      <circle cx={200} cy={250} r={90} fill={C.dark} />
+      <circle cx={200} cy={250} r={74} fill="none" stroke={C.edge} strokeWidth={9} />
+      <path d="M200 176a74 74 0 11-70 98" fill="none" stroke={C.signal} strokeWidth={9} strokeLinecap="round" />
+      <text x={200} y={264} textAnchor="middle" fontSize={42} fontWeight={650} fill={C.light}>10:24</text>
+    </g>
+  ),
+  band: (
+    <g>
+      <rect x={160} y={64} width={80} height={372} rx={36} fill={C.signal} />
+      {[388, 404].map((y) => <circle key={y} cx={200} cy={y} r={4} fill={C.dark} opacity={0.5} />)}
+      <rect x={146} y={150} width={108} height={200} rx={46} fill={C.body} />
+      <rect x={158} y={164} width={84} height={172} rx={36} fill={C.dark} />
+      <text x={200} y={228} textAnchor="middle" fontSize={24} fontWeight={650} fill={C.light}>8,412</text>
+      <path d="M176 264h48" stroke={C.edge} strokeWidth={8} strokeLinecap="round" />
+      <path d="M176 264h34" stroke={C.signal} strokeWidth={8} strokeLinecap="round" />
+    </g>
+  ),
+  charger: (
+    <g>
+      <rect x={150} y={92} width={14} height={62} rx={7} fill={C.mid} /><rect x={236} y={92} width={14} height={62} rx={7} fill={C.mid} />
+      <rect x={100} y={142} width={200} height={244} rx={34} fill={C.light} />
+      <path d="M100 206h200" stroke={C.grey} strokeWidth={3} />
+      <text x={200} y={186} textAnchor="middle" fontSize={26} fontWeight={650} fill={C.body}>65W</text>
+      <rect x={160} y={236} width={80} height={24} rx={12} fill={C.body} /><rect x={160} y={280} width={80} height={24} rx={12} fill={C.body} />
+      <rect x={160} y={324} width={80} height={30} rx={5} fill={C.body} /><rect x={170} y={332} width={60} height={9} fill={C.signal} />
+    </g>
+  ),
+  powerbank: (
+    <g>
+      <rect x={116} y={88} width={168} height={324} rx={32} fill={C.body} />
+      <rect x={138} y={112} width={124} height={62} rx={16} fill={C.dark} />
+      <text x={200} y={155} textAnchor="middle" fontSize={34} fontWeight={650} fill={C.signal}>87%</text>
+      {[0, 1, 2, 3].map((n) => <rect key={n} x={150 + n * 27} y={354} width={19} height={8} rx={4} fill={n < 3 ? C.light : C.edge} />)}
+      <path d="M208 222l-32 46h22l-8 38 34-50h-22z" fill={C.edge} />
+    </g>
+  ),
+  stand: (
+    <g>
+      <rect x={72} y={372} width={256} height={28} rx={14} fill={C.body} />
+      <rect x={146} y={250} width={22} height={130} fill={C.edge} />
+      <rect x={96} y={112} width={122} height={226} rx={24} fill={C.dark} /><rect x={104} y={120} width={106} height={210} rx={18} fill={C.edge} />
+      <circle cx={157} cy={225} r={34} fill="none" stroke={C.signal} strokeWidth={8} />
+      <rect x={264} y={270} width={14} height={106} fill={C.edge} />
+      <circle cx={271} cy={248} r={36} fill={C.body} /><circle cx={271} cy={248} r={23} fill={C.light} />
+      <rect x={232} y={348} width={76} height={26} rx={13} fill={C.light} />
+    </g>
+  ),
+  plug: (
+    <g>
+      <rect x={96} y={132} width={208} height={250} rx={60} fill={C.light} />
+      <circle cx={200} cy={244} r={74} fill={C.mist} stroke={C.grey} strokeWidth={4} />
+      <circle cx={200} cy={212} r={13} fill={C.body} /><circle cx={170} cy={262} r={10} fill={C.body} /><circle cx={230} cy={262} r={10} fill={C.body} />
+      <rect x={176} y={340} width={48} height={14} rx={7} fill={C.signal} />
+      <path d="M164 100a52 52 0 0172 0M180 116a29 29 0 0140 0" fill="none" stroke={C.body} strokeWidth={9} strokeLinecap="round" />
+    </g>
+  ),
+  lamp: (
+    <g>
+      <path d="M78 196h150l52 216H26z" fill="#ffffff" opacity={0.5} />
+      <rect x={252} y={392} width={110} height={22} rx={11} fill={C.body} />
+      <path d="M308 394V206L222 142" fill="none" stroke={C.body} strokeWidth={14} strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={308} cy={206} r={13} fill={C.signal} />
+      <rect x={70} y={152} width={170} height={38} rx={19} fill={C.body} /><rect x={86} y={184} width={138} height={9} rx={4} fill="#ffc65c" />
+    </g>
+  ),
+  keyboard: (
+    <g>
+      <rect x={36} y={166} width={328} height={178} rx={24} fill={C.body} />
+      {[0, 1, 2, 3].map((r) =>
+        Array.from({ length: 10 }, (_, c) => (
+          (r === 0 && c === 9) || (r === 3 && c > 2 && c < 7) ? null :
+          <rect key={`${r}-${c}`} x={53 + c * 29.8} y={184 + r * 36} width={26} height={30} rx={6} fill={r === 0 && c === 0 ? C.signal : c === 9 || r === 3 ? C.mid : C.light} />
+        )),
+      )}
+      <rect x={142.4} y={292} width={115.4} height={30} rx={6} fill={C.light} />
+      <circle cx={334} cy={199} r={15} fill={C.signal} /><path d="M334 188v8" stroke={C.light} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  ),
+  hub: (
+    <g>
+      <path d="M200 176C200 96 270 130 270 60" fill="none" stroke={C.body} strokeWidth={13} />
+      <rect x={252} y={40} width={36} height={44} rx={8} fill={C.edge} /><rect x={260} y={24} width={20} height={18} rx={5} fill={C.mid} />
+      <rect x={136} y={160} width={128} height={274} rx={26} fill={C.mid} /><rect x={146} y={170} width={108} height={254} rx={18} fill={C.grey} />
+      <rect x={170} y={194} width={60} height={22} rx={4} fill={C.dark} />
+      {[236, 270].map((y) => <g key={y}><rect x={172} y={y} width={56} height={20} rx={3} fill={C.dark} /><rect x={179} y={y + 5} width={42} height={5} fill={C.signal} /></g>)}
+      <rect x={178} y={306} width={44} height={15} rx={7.5} fill={C.dark} /><rect x={178} y={336} width={44} height={15} rx={7.5} fill={C.dark} />
+      <rect x={166} y={370} width={68} height={8} rx={3} fill={C.dark} /><rect x={178} y={392} width={44} height={7} rx={3} fill={C.dark} />
+    </g>
+  ),
+};
+type Drawing = keyof typeof drawings;
 
-function Piece({ product, id }: { product: ProductArtInfo; id: string }) {
-  const g = `url(#${id})`;
-  const s = product.stone;
-  switch (product.category) {
-    case "necklaces":
-      return (
-        <g>
-          <path d="M80 40 Q200 360 320 40" fill="none" stroke={g} strokeWidth={4} strokeDasharray={product.slug.includes("layered") ? "10 5" : undefined} />
-          {product.slug.includes("layered") && <path d="M60 40 Q200 440 340 40" fill="none" stroke={g} strokeWidth={5} />}
-          {s === "none" || !s ? (
-            product.slug.includes("luna") ? (
-              <path d="M222 205a36 36 0 1 1-30-50 28 28 0 1 0 30 50z" fill={g} />
-            ) : null
-          ) : (
-            <Stone x={200} y={225} r={20} stone={s} id={id} />
-          )}
-        </g>
-      );
-    case "earrings":
-      return (
-        <g>
-          {[140, 260].map((x) => (
-            <g key={x}>
-              <circle cx={x} cy={210} r={s === "pearl" ? 0 : 42} fill="none" stroke={g} strokeWidth={s === "none" ? 18 : 6} />
-              {s && s !== "none" && <Stone x={x} y={s === "pearl" ? 230 : 285} r={s === "pearl" ? 26 : 18} stone={s} id={id} />}
-            </g>
-          ))}
-        </g>
-      );
-    case "rings":
-      return (
-        <g>
-          <ellipse cx={200} cy={300} rx={95} ry={42} fill="none" stroke={g} strokeWidth={product.slug.includes("twist") ? 9 : 16} strokeDasharray={product.slug.includes("twist") ? "14 4" : undefined} />
-          {product.slug.includes("signet") && <ellipse cx={200} cy={258} rx={40} ry={26} fill={g} />}
-          {s && s !== "none" && (
-            <>
-              {[-34, -20, 20, 34].map((dx) => (
-                <circle key={dx} cx={200 + dx} cy={252 + Math.abs(dx) / 4} r={5} fill="#f6f6fb" stroke={g} />
-              ))}
-              <Stone x={200} y={248} r={16} stone={s} id={id} />
-            </>
-          )}
-        </g>
-      );
-    case "bracelets":
-      return (
-        <g>
-          <ellipse cx={200} cy={260} rx={135} ry={62} fill="none" stroke={g} strokeWidth={5} />
-          {s === "zircon" &&
-            Array.from({ length: 18 }, (_, i) => {
-              const a = (i / 18) * Math.PI * 2;
-              return <circle key={i} cx={200 + 135 * Math.cos(a)} cy={260 + 62 * Math.sin(a)} r={8} fill="#f6f6fb" stroke={g} strokeWidth={3} />;
-            })}
-          {s === "ruby" && <path d="M200 350c-30-22-40-34-40-48a20 20 0 0140-6 20 20 0 0140 6c0 14-10 26-40 48z" fill={stoneFill.ruby} stroke={g} strokeWidth={3} />}
-        </g>
-      );
-    case "anklets":
-      return (
-        <g>
-          <path d="M60 220 Q200 380 340 220" fill="none" stroke={g} strokeWidth={3} />
-          {Array.from({ length: 9 }, (_, i) => {
-            const t = (i + 1) / 10;
-            const x = (1 - t) ** 2 * 60 + 2 * (1 - t) * t * 200 + t ** 2 * 340;
-            const y = (1 - t) ** 2 * 220 + 2 * (1 - t) * t * 380 + t ** 2 * 220;
-            return <circle key={i} cx={x} cy={y} r={7} fill={g} />;
-          })}
-        </g>
-      );
-  }
-}
+// Matched against the product's slug, so new products get a sensible drawing too.
+const matches: [RegExp, Drawing][] = [
+  [/earbud|buds|earphone/, "earbuds"],
+  [/headphone|headset/, "headphones"],
+  [/speaker|soundbar/, "speaker"],
+  [/watch/, "watch"],
+  [/band|tracker/, "band"],
+  [/power-?bank/, "powerbank"],
+  [/stand|dock|wireless-charg/, "stand"],
+  [/charger|adapter/, "charger"],
+  [/lamp|light|bulb/, "lamp"],
+  [/plug|socket/, "plug"],
+  [/keyboard/, "keyboard"],
+  [/hub/, "hub"],
+];
+const byCategory: Record<CategorySlug, Drawing> = { audio: "headphones", wearables: "watch", charging: "charger", "smart-home": "plug", desk: "keyboard" };
 
 export function ProductArt({
   product,
@@ -106,7 +173,6 @@ export function ProductArt({
   priority?: boolean;
   sizes?: string;
 }) {
-  // Photo or studio render first; the drawn artwork is the last resort.
   const images = productImages(product);
   const src = images[Math.min(variant, images.length - 1)];
   if (src) {
@@ -122,22 +188,13 @@ export function ProductArt({
     );
   }
 
-  const id = `gold-${product.slug}-${variant}`;
-  const zoom = variant === 1 ? "scale(1.35) translate(-52 -70)" : variant === 2 ? "rotate(-12 200 250)" : undefined;
+  const drawing = matches.find(([re]) => re.test(product.slug))?.[1] ?? byCategory[product.category] ?? "charger";
+  const transform = variant === 1 ? "translate(200 250) scale(1.4) translate(-200 -235)" : variant === 2 ? "rotate(-14 200 250)" : undefined;
 
   return (
-    <svg viewBox="0 0 400 500" className="h-full w-full" role="img" aria-label={product.name} style={{ background: variant === 2 ? "#efe5da" : product.tint }}>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f3dfae" />
-          <stop offset="0.45" stopColor="#c9a25e" />
-          <stop offset="0.75" stopColor="#a47c3e" />
-          <stop offset="1" stopColor="#e8cf95" />
-        </linearGradient>
-      </defs>
-      <g transform={zoom}>
-        <Piece product={product} id={id} />
-      </g>
+    <svg viewBox="0 0 400 500" className="h-full w-full" role="img" aria-label={`Illustration of ${product.name}`} style={{ background: product.tint }}>
+      <ellipse cx={200} cy={446} rx={126} ry={10} fill="#14171a" opacity={variant ? 0 : 0.1} />
+      <g transform={transform}>{drawings[drawing]}</g>
     </svg>
   );
 }

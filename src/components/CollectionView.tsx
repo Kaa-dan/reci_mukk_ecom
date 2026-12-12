@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { categories, type CategorySlug, type Product } from "@/lib/products";
+import { categories, connections, type CategorySlug, type Product } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { Icon } from "./Icon";
 import { ProductGrid } from "./ProductCard";
@@ -19,31 +19,23 @@ type SortKey = keyof typeof sorts;
 const editLabels: Record<string, string> = {
   bestsellers: "Bestsellers",
   new: "New arrivals",
-  gifts: "Gifts under ₹1,500",
+  budget: "Under ₹2,000",
   sale: "On sale",
 };
 
-const stones = [
-  { key: "none", label: "Plain gold" },
-  { key: "pearl", label: "Pearl" },
-  { key: "zircon", label: "Zircon" },
-  { key: "emerald", label: "Emerald" },
-  { key: "ruby", label: "Ruby" },
-];
-
 const prices = [
-  { key: "under-1000", label: `Under ${formatPrice(1000)}`, test: (p: number) => p < 1000 },
-  { key: "1000-1500", label: `${formatPrice(1000)} – ${formatPrice(1500)}`, test: (p: number) => p >= 1000 && p <= 1500 },
-  { key: "over-1500", label: `Over ${formatPrice(1500)}`, test: (p: number) => p > 1500 },
+  { key: "under-2000", label: `Under ${formatPrice(2000)}`, test: (p: number) => p < 2000 },
+  { key: "2000-4000", label: `${formatPrice(2000)} – ${formatPrice(4000)}`, test: (p: number) => p >= 2000 && p <= 4000 },
+  { key: "over-4000", label: `Over ${formatPrice(4000)}`, test: (p: number) => p > 4000 },
 ];
 
-type State = { edit?: string; stone: string[]; price?: string; instock: boolean; sort: SortKey };
+type State = { edit?: string; connectivity: string[]; price?: string; instock: boolean; sort: SortKey };
 
 function parse(sp: URLSearchParams | null): State {
   const sort = sp?.get("sort") as SortKey | null;
   return {
     edit: sp?.get("edit") ?? undefined,
-    stone: sp?.get("stone")?.split(",").filter(Boolean) ?? [],
+    connectivity: sp?.get("connectivity")?.split(",").filter(Boolean) ?? [],
     price: sp?.get("price") ?? undefined,
     instock: sp?.get("instock") === "1",
     sort: sort && sort in sorts ? sort : "featured",
@@ -54,9 +46,9 @@ function apply(products: Product[], s: State) {
   let list = products.filter((p) => {
     if (s.edit === "bestsellers" && !p.bestseller) return false;
     if (s.edit === "new" && !p.isNew) return false;
-    if (s.edit === "gifts" && p.price >= 1500) return false;
+    if (s.edit === "budget" && p.price >= 2000) return false;
     if (s.edit === "sale" && !(p.compareAtPrice && p.compareAtPrice > p.price)) return false;
-    if (s.stone.length && !s.stone.includes(p.stone ?? "none")) return false;
+    if (s.connectivity.length && !s.connectivity.includes(p.connectivity ?? "none")) return false;
     if (s.price && !prices.find((x) => x.key === s.price)?.test(p.price)) return false;
     if (s.instock && p.stock <= 0) return false;
     return true;
@@ -91,7 +83,7 @@ export function CollectionView({
     const next = { ...state, ...patch };
     const sp = new URLSearchParams();
     if (next.edit) sp.set("edit", next.edit);
-    if (next.stone.length) sp.set("stone", next.stone.join(","));
+    if (next.connectivity.length) sp.set("connectivity", next.connectivity.join(","));
     if (next.price) sp.set("price", next.price);
     if (next.instock) sp.set("instock", "1");
     if (next.sort !== "featured") sp.set("sort", next.sort);
@@ -101,7 +93,7 @@ export function CollectionView({
 
   const chips = [
     ...(state.edit ? [{ label: editLabels[state.edit] ?? state.edit, clear: () => set({ edit: undefined }) }] : []),
-    ...state.stone.map((k) => ({ label: stones.find((s) => s.key === k)?.label ?? k, clear: () => set({ stone: state.stone.filter((x) => x !== k) }) })),
+    ...state.connectivity.map((k) => ({ label: connections.find((s) => s.key === k)?.label ?? k, clear: () => set({ connectivity: state.connectivity.filter((x) => x !== k) }) })),
     ...(state.price ? [{ label: prices.find((p) => p.key === state.price)?.label ?? "", clear: () => set({ price: undefined }) }] : []),
     ...(state.instock ? [{ label: "In stock", clear: () => set({ instock: false }) }] : []),
   ];
@@ -120,14 +112,14 @@ export function CollectionView({
 
   const keep = search?.toString() ? `?${search.toString()}` : "";
   const pill = (on: boolean) =>
-    `shrink-0 rounded-full border px-4 py-2 text-[0.7rem] uppercase tracking-[0.16em] transition-colors ${
-      on ? "border-ink bg-ink text-ivory" : "border-line hover:border-ink"
+    `shrink-0 rounded-full border px-4 py-2 text-[0.8rem] font-medium transition-colors ${
+      on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"
     }`;
   const check = "h-4 w-4 accent-[var(--color-ink)]";
 
   return (
     <>
-      <nav aria-label="Categories" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+      <nav aria-label="Categories" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
         <Link href={`/shop${keep}`} className={pill(!active)} aria-current={!active ? "page" : undefined}>All</Link>
         {categories.map((c) => (
           <Link key={c.slug} href={`/collections/${c.slug}${keep}`} className={pill(active === c.slug)} aria-current={active === c.slug ? "page" : undefined}>
@@ -137,17 +129,17 @@ export function CollectionView({
       </nav>
 
       {/* Toolbar sticks under the header while browsing */}
-      <div className="sticky top-16 z-20 -mx-5 mt-6 border-y sm:mt-8 border-line bg-ivory/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
-        <div className="flex h-14 items-center justify-between gap-4 text-[0.72rem] uppercase tracking-[0.16em]">
+      <div className="sticky top-16 z-20 -mx-5 mt-6 border-y sm:mt-8 border-line bg-paper/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
+        <div className="flex h-14 items-center justify-between gap-4 text-[0.8rem] font-medium">
           <button type="button" onClick={() => setDrawer(true)} className="-ml-2 flex h-11 items-center gap-2 px-2" aria-haspopup="dialog">
             <Icon name="filter" className="h-4 w-4" />
             Filter{filterCount ? ` (${filterCount})` : ""}
           </button>
           <span className="normal-case tracking-normal text-muted" aria-live="polite">
-            {list.length} {list.length === 1 ? "piece" : "pieces"}
+            {list.length} {list.length === 1 ? "product" : "products"}
           </span>
           <div className="flex items-center gap-4">
-            <label className="relative flex h-11 items-center gap-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold">
+            <label className="relative flex h-11 items-center gap-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal">
               <span className="hidden sm:inline">Sort</span>
               <span className="flex items-center gap-1.5 text-ink" aria-hidden>
                 <span className="max-w-[9.5rem] truncate">{sorts[state.sort]}</span>
@@ -185,12 +177,12 @@ export function CollectionView({
       {chips.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {chips.map((c) => (
-            <button key={c.label} type="button" onClick={c.clear} className="flex min-h-9 items-center gap-2 bg-cream px-3 py-1.5 text-xs transition-colors hover:bg-blush" aria-label={`Remove filter ${c.label}`}>
+            <button key={c.label} type="button" onClick={c.clear} className="flex min-h-9 items-center gap-2 bg-mist px-3 py-1.5 text-xs transition-colors hover:bg-wash" aria-label={`Remove filter ${c.label}`}>
               {c.label}
               <Icon name="close" className="h-3 w-3" />
             </button>
           ))}
-          <button type="button" onClick={() => set({ edit: undefined, stone: [], price: undefined, instock: false })} className="ml-2 min-h-9 px-1 text-xs underline underline-offset-4">
+          <button type="button" onClick={() => set({ edit: undefined, connectivity: [], price: undefined, instock: false })} className="ml-2 min-h-9 px-1 text-xs underline underline-offset-4">
             Clear all
           </button>
         </div>
@@ -201,9 +193,9 @@ export function CollectionView({
           <ProductGrid products={list} cols={cols} />
         ) : (
           <div className="py-24 text-center">
-            <p className="font-serif text-3xl">Nothing here just yet</p>
-            <p className="mt-3 text-muted">Try removing a filter to see more pieces.</p>
-            <button type="button" onClick={() => set({ edit: undefined, stone: [], price: undefined, instock: false })} className="btn btn-outline mt-8">
+            <p className="font-display text-3xl">Nothing here just yet</p>
+            <p className="mt-3 text-muted">Try removing a filter to see more products.</p>
+            <button type="button" onClick={() => set({ edit: undefined, connectivity: [], price: undefined, instock: false })} className="btn btn-outline mt-8">
               Clear filters
             </button>
           </div>
@@ -213,16 +205,16 @@ export function CollectionView({
       {drawer && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Filters">
           <div className="overlay-in absolute inset-0 bg-ink/40" onClick={() => setDrawer(false)} />
-          <aside className="drawer-r absolute inset-y-0 right-0 flex w-full flex-col bg-ivory sm:max-w-sm">
+          <aside className="drawer-r absolute inset-y-0 right-0 flex w-full flex-col bg-paper sm:max-w-sm">
             <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6 sm:py-5">
-              <h2 className="font-serif text-2xl">Filter</h2>
+              <h2 className="font-display text-2xl">Filter</h2>
               <button type="button" onClick={() => setDrawer(false)} aria-label="Close filters" className="-mr-2 p-2" autoFocus>
                 <Icon name="close" className="h-6 w-6" />
               </button>
             </div>
             <div className="flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-6 text-sm sm:px-6">
               <fieldset>
-                <legend className="eyebrow mb-2">Edit</legend>
+                <legend className="eyebrow mb-2">Picks</legend>
                 <div>
                   {Object.entries(editLabels).map(([k, label]) => (
                     <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -237,18 +229,18 @@ export function CollectionView({
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="eyebrow mb-2">Stone</legend>
+                <legend className="eyebrow mb-2">Connection</legend>
                 <div>
-                  {stones.map((s) => (
+                  {connections.map((s) => (
                     <label key={s.key} className="flex min-h-11 cursor-pointer items-center gap-3">
                       <input
                         type="checkbox"
                         className={check}
-                        checked={state.stone.includes(s.key)}
-                        onChange={(e) => set({ stone: e.target.checked ? [...state.stone, s.key] : state.stone.filter((x) => x !== s.key) })}
+                        checked={state.connectivity.includes(s.key)}
+                        onChange={(e) => set({ connectivity: e.target.checked ? [...state.connectivity, s.key] : state.connectivity.filter((x) => x !== s.key) })}
                       />
                       {s.label}
-                      <span className="ml-auto text-xs text-muted">{products.filter((p) => (p.stone ?? "none") === s.key).length}</span>
+                      <span className="ml-auto text-xs text-muted">{products.filter((p) => (p.connectivity ?? "none") === s.key).length}</span>
                     </label>
                   ))}
                 </div>
@@ -277,11 +269,11 @@ export function CollectionView({
               </fieldset>
             </div>
             <div className="pb-safe flex gap-3 border-t border-line px-5 pt-4 sm:px-6">
-              <button type="button" onClick={() => set({ edit: undefined, stone: [], price: undefined, instock: false })} className="btn btn-outline flex-1 px-3">
+              <button type="button" onClick={() => set({ edit: undefined, connectivity: [], price: undefined, instock: false })} className="btn btn-outline flex-1 px-3">
                 Clear
               </button>
               <button type="button" onClick={() => setDrawer(false)} className="btn btn-dark flex-[2] px-3">
-                Show {list.length} {list.length === 1 ? "piece" : "pieces"}
+                Show {list.length} {list.length === 1 ? "product" : "products"}
               </button>
             </div>
           </aside>

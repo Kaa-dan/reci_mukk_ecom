@@ -115,7 +115,7 @@ export async function nextOrderNumber() {
     { $inc: { seq: 1 } },
     { upsert: true, returnDocument: "after" },
   );
-  return `JA${1000 + (res?.seq ?? 1)}`;
+  return `RM${1000 + (res?.seq ?? 1)}`;
 }
 
 /**

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/collections/[cate
   if (!category) return {};
   return {
     title: category.name,
-    description: `${category.blurb}. Anti-tarnish, hypoallergenic and 18K gold plated.`,
+    description: `${category.blurb} from Recimukk.`,
   };
 }
 
@@ -25,10 +25,9 @@ async function Collection({ params }: { params: PageProps<"/collections/[categor
 
   return (
     <>
-      <header className="fade-up mb-8 text-center sm:mb-10">
-        <p className="eyebrow">Collection</p>
-        <h1 className="mt-3 font-serif text-[2.75rem] font-normal leading-none sm:text-7xl">{category.name}</h1>
-        <p className="mx-auto mt-4 max-w-md text-muted">{category.blurb}.</p>
+      <header className="fade-up mb-7 sm:mb-9">
+        <h1 className="font-display text-[2.75rem] leading-none sm:text-7xl">{category.name}</h1>
+        <p className="mt-4 max-w-md text-muted">{category.blurb}.</p>
       </header>
       <Suspense fallback={<CollectionView products={products} active={category.slug} />}>
         <CollectionFromUrl products={products} active={category.slug} />

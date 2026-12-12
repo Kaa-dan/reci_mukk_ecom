@@ -79,7 +79,7 @@ export function AddToCart({ slug, name, price, stock, art, option, variants }: P
     <div className="space-y-6">
       {option && (
         <fieldset>
-          <legend className="mb-3 flex w-full justify-between text-[0.72rem] uppercase tracking-[0.18em]">
+          <legend className="mb-3 flex w-full justify-between text-[0.8rem] font-medium">
             <span>
               {option.name}: <span className="text-muted">{choice}{choiceOut ? " · sold out" : ""}</span>
             </span>
@@ -90,8 +90,8 @@ export function AddToCart({ slug, name, price, stock, art, option, variants }: P
               return (
                 <label
                   key={v}
-                  className={`relative flex h-11 min-w-12 cursor-pointer items-center justify-center border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${
-                    choice === v ? "border-ink bg-ink text-ivory" : out ? "border-line text-muted/70 line-through decoration-muted/60" : "border-line hover:border-ink"
+                  className={`relative flex h-11 min-w-12 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal ${
+                    choice === v ? "border-ink bg-ink text-paper" : out ? "border-line text-muted/70 line-through decoration-muted/60" : "border-line hover:border-ink"
                   }`}
                 >
                   <input
@@ -121,7 +121,7 @@ export function AddToCart({ slug, name, price, stock, art, option, variants }: P
         </button>
       ) : (
         <div className="flex gap-3">
-          <div className="flex shrink-0 items-center border border-line">
+          <div className="flex shrink-0 items-center rounded-xl border border-line">
             <button type="button" className="h-full px-3 py-3 disabled:opacity-30" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity">
               <Icon name="minus" className="h-3.5 w-3.5" />
             </button>
@@ -145,8 +145,8 @@ export function AddToCart({ slug, name, price, stock, art, option, variants }: P
       {!soldOut && (
         <div className="space-y-2 text-sm">
           {!choiceOut && choiceStock <= 5 && (
-            <p className="flex items-center gap-2 text-gold-dark">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-dark" /> Only {choiceStock} left{choice ? ` in ${option?.name.toLowerCase()} ${choice}` : " in stock"}
+            <p className="flex items-center gap-2 text-signal-dark">
+              <span className="h-1.5 w-1.5 rounded-full bg-signal-dark" /> Only {choiceStock} left{choice ? ` in ${option?.name.toLowerCase()} ${choice}` : " in stock"}
             </p>
           )}
           <p className="flex items-center gap-2 text-muted">
@@ -159,14 +159,14 @@ export function AddToCart({ slug, name, price, stock, art, option, variants }: P
       {/* Sticky bar for small screens */}
       {!soldOut && (
         <div
-          className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-8 transition-transform duration-500 ease-[var(--ease-lux)] lg:hidden ${
+          className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-8 transition-transform duration-500 ease-[var(--ease-lux)] lg:hidden ${
             showBar ? "translate-y-0" : "translate-y-full"
           }`}
           aria-hidden={!showBar}
         >
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-serif text-lg leading-tight">{name}</p>
+              <p className="truncate font-display text-lg leading-tight">{name}</p>
               <p className="text-xs text-muted">
                 {formatPrice(price)}
                 {choice ? ` · ${option?.name} ${choice}` : ""}

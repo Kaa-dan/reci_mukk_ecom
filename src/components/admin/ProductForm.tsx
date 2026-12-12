@@ -3,24 +3,20 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveProduct } from "@/app/admin/actions";
-import { categories, DEFAULT_LOW_STOCK, type AdminProduct } from "@/lib/products";
-import { productImages } from "@/lib/renders";
+import { categories, connections, DEFAULT_LOW_STOCK, type AdminProduct } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { ImageUploader } from "./ImageUploader";
 import { Card, FormStatus, hintCls, inputCls, labelCls, pct } from "./ui";
 import { keepFormSubmit } from "./useKeepForm";
 
-const presets: Record<string, { name: string; values: string[] }> = {
-  rings: { name: "Size", values: ["6", "7", "8", "9"] },
-  necklaces: { name: "Length", values: ['16"', '18"', '20"'] },
-  bracelets: { name: "Length", values: ['6.5"', '7"', '7.5"'] },
-};
+const colour = { name: "Colour", values: ["Graphite", "Cloud"] };
+const presets: Record<string, { name: string; values: string[] }> = { audio: colour, wearables: colour };
 
 export function ProductForm({ product }: { product?: AdminProduct }) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
   const p = product;
 
-  const [category, setCategory] = useState<string>(p?.category ?? "necklaces");
+  const [category, setCategory] = useState<string>(p?.category ?? "audio");
   const [cost, setCost] = useState(p?.costPrice?.toString() ?? "");
   const [price, setPrice] = useState(p?.price?.toString() ?? "");
   const [mrp, setMrp] = useState(p?.compareAtPrice?.toString() ?? "");
@@ -37,7 +33,6 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
   const m = Number(mrp) || 0;
   const profit = s - c;
   const totalStock = rows.reduce((n, r) => n + (Number(r.stock) || 0), 0);
-  const renders = p && !p.images?.length ? productImages({ slug: p.slug }) : [];
 
   const enableOptions = () => {
     setHasOptions(true);
@@ -56,7 +51,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         <ImageUploader
           name="images"
           initial={p?.images ?? (p?.image ? [p.image] : [])}
-          hint={renders.length ? "No photos yet: the shop is showing the studio render for this piece. Upload photos to replace it." : "JPG, PNG or WebP. Large photos are resized to 2000px automatically."}
+          hint="JPG, PNG or WebP. Large photos are resized to 2000px automatically."
         />
       </Card>
 
@@ -76,11 +71,11 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
           <label className={`${labelCls} sm:col-span-2`}>Description<textarea name="description" required rows={4} defaultValue={p?.description} className={inputCls} /></label>
           <label className={`${labelCls} sm:col-span-2`}>
             Details &amp; materials (one per line)
-            <textarea name="details" rows={5} defaultValue={p?.details.join("\n")} className={inputCls} placeholder={"18K gold plated over 316L stainless steel\nPendant: 14 mm"} />
+            <textarea name="details" rows={5} defaultValue={p?.details.join("\n")} className={inputCls} placeholder={"Bluetooth 5.3\nUp to 24 hours of battery"} />
           </label>
           <label className={labelCls}>
             URL slug<input name="slug" defaultValue={p?.slug} placeholder="made from the name" className={inputCls} />
-            <span className={hintCls}>jorzzaura.com/products/<b>slug</b></span>
+            <span className={hintCls}>recimukk.com/products/<b>slug</b></span>
           </label>
         </div>
       </Card>
@@ -89,7 +84,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         <div className="grid gap-4 sm:grid-cols-3">
           <label className={labelCls}>
             Cost price (₹)
-            <input name="costPrice" type="number" inputMode="decimal" min={0} step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} className={inputCls} placeholder="What you paid per piece" />
+            <input name="costPrice" type="number" inputMode="decimal" min={0} step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} className={inputCls} placeholder="What you paid per unit" />
             <span className={hintCls}>Updated automatically when you receive stock.</span>
           </label>
           <label className={labelCls}>
@@ -103,15 +98,15 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
           </label>
         </div>
         {s > 0 && (
-          <dl className="mt-5 grid grid-cols-2 gap-px border border-line bg-line text-sm sm:grid-cols-4">
+          <dl className="mt-5 grid grid-cols-2 gap-px rounded-xl border border-line bg-line text-sm sm:grid-cols-4">
             {[
-              ["Profit per piece", c ? formatPrice(profit) : "—", c && profit < 0 ? "text-red-700" : ""],
+              ["Profit per unit", c ? formatPrice(profit) : "—", c && profit < 0 ? "text-red-700" : ""],
               ["Margin", c ? pct((profit / s) * 100) : "—", c && profit / s < 0.3 ? "text-amber-800" : ""],
               ["Markup", c ? `${(s / c).toFixed(2)}×` : "—", ""],
               ["Shown discount", m > s ? `${Math.round((1 - s / m) * 100)}% off` : "None", m && m <= s ? "text-red-700" : ""],
             ].map(([k, v, cls]) => (
-              <div key={k} className="bg-cream/40 p-3">
-                <dt className="text-[0.68rem] uppercase tracking-[0.1em] text-muted">{k}</dt>
+              <div key={k} className="bg-mist/40 p-3">
+                <dt className="text-[0.7rem] font-medium text-muted">{k}</dt>
                 <dd className={`mt-1 font-medium ${cls}`}>{v}</dd>
               </div>
             ))}
@@ -124,7 +119,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         description={p ? "Changing stock here is logged as an adjustment. To record a purchase with its cost, use Inventory → Receive stock." : "Opening stock is logged as the first entry in this product's inventory history."}
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className={labelCls}>SKU<input name="sku" defaultValue={p?.sku} placeholder="JA-NK-001" className={inputCls} /></label>
+          <label className={labelCls}>SKU<input name="sku" defaultValue={p?.sku} placeholder="RM-AU-001" className={inputCls} /></label>
           <label className={labelCls}>Supplier<input name="supplier" defaultValue={p?.supplier} className={inputCls} /></label>
           <label className={labelCls}>Weight (g)<input name="weightGrams" type="number" inputMode="decimal" min={0} step="0.1" defaultValue={p?.weightGrams} className={inputCls} /></label>
           <label className={labelCls}>
@@ -136,7 +131,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         <div className="mt-6 border-t border-line pt-5">
           <label className="flex min-h-11 items-center gap-3 text-sm">
             <input type="checkbox" checked={hasOptions} onChange={(e) => (e.target.checked ? enableOptions() : setHasOptions(false))} className="h-4 w-4 accent-[var(--color-ink)]" />
-            This piece comes in sizes or lengths
+            This unit comes in colours or sizes
           </label>
 
           {hasOptions ? (
@@ -155,7 +150,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
                 </p>
               )}
               <table className="mt-4 w-full max-w-md text-sm">
-                <thead className="text-left text-xs uppercase tracking-[0.1em] text-muted">
+                <thead className="text-left text-xs font-medium text-muted">
                   <tr><th className="pb-2 font-normal">{optionName || "Value"}</th>{track && <th className="pb-2 font-normal">In stock</th>}<th /></tr>
                 </thead>
                 <tbody>
@@ -176,7 +171,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
                 <tfoot>
                   <tr>
                     <td className="pt-2">
-                      <button type="button" onClick={() => setRows((x) => [...x, { value: "", stock: "0" }])} className="min-h-10 text-xs uppercase tracking-[0.12em] underline underline-offset-4">
+                      <button type="button" onClick={() => setRows((x) => [...x, { value: "", stock: "0" }])} className="min-h-10 text-xs font-medium underline underline-offset-4">
                         + Add {optionName ? optionName.toLowerCase() : "value"}
                       </button>
                     </td>
@@ -206,15 +201,15 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
       <Card title="On the shop">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelCls}>
-            Stone (used for filters)
-            <select name="stone" defaultValue={p?.stone ?? "none"} className={inputCls}>
-              {[["none", "Plain gold"], ["pearl", "Pearl"], ["zircon", "Zircon"], ["emerald", "Emerald"], ["ruby", "Ruby"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            Connection (used for filters)
+            <select name="connectivity" defaultValue={p?.connectivity ?? "none"} className={inputCls}>
+              {connections.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
           </label>
           <label className={labelCls}>
             Background tint
-            <input name="tint" type="color" defaultValue={p?.tint ?? "#f4ede3"} className={`${inputCls} h-10 p-1`} />
-            <span className={hintCls}>Behind the drawn placeholder, if a piece has no photo.</span>
+            <input name="tint" type="color" defaultValue={p?.tint ?? "#e9ebe8"} className={`${inputCls} h-10 p-1`} />
+            <span className={hintCls}>Behind the drawn placeholder, if a unit has no photo.</span>
           </label>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 text-sm">
@@ -224,7 +219,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         </div>
       </Card>
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-10 flex items-center gap-3 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-10 flex items-center gap-3 border-t border-line bg-paper/95 px-4 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <button type="submit" disabled={pending} className="btn btn-dark flex-1 disabled:opacity-60 sm:flex-none">
           {pending ? "Saving…" : p ? "Save changes" : "Create product"}
         </button>

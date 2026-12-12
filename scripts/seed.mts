@@ -6,7 +6,7 @@ import { seedProducts } from "../src/lib/products.ts";
 const uri = process.env.MONGODB_URI;
 if (!uri) throw new Error("MONGODB_URI is not set (see .env.example)");
 const client = await new MongoClient(uri).connect();
-const db = client.db(process.env.MONGODB_DB || "jorzz_aura");
+const db = client.db(process.env.MONGODB_DB || "recimukk");
 
 await db.collection("products").createIndex({ slug: 1 }, { unique: true });
 await db.collection("products").createIndex({ active: 1, createdAt: 1 });

@@ -41,7 +41,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           <Link
             key={f.key}
             href={f.key === "all" ? "/admin/orders" : `/admin/orders?status=${f.key}`}
-            className={`shrink-0 border px-3 py-2 text-xs uppercase tracking-[0.12em] ${f.key === filter.key ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
+            className={`shrink-0 border px-3 py-2 text-xs font-medium ${f.key === filter.key ? "border-ink bg-ink text-paper" : "border-line bg-white"}`}
           >
             {f.label}
           </Link>
@@ -49,17 +49,17 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
         </div>
         <form className="lg:ml-auto">
           {filter.key !== "all" && <input type="hidden" name="status" value={filter.key} />}
-          <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Search no., name, phone, email" aria-label="Search orders" className="w-full border border-line bg-white px-3 py-2 text-sm lg:w-72" />
+          <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Search no., name, phone, email" aria-label="Search orders" className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm lg:w-72" />
         </form>
       </div>
       <div className="-mx-4 overflow-x-auto sm:mx-0">
       <table className="w-full border-y border-line bg-white text-sm sm:border">
-        <thead className="bg-cream text-left text-xs uppercase tracking-[0.1em] text-muted">
+        <thead className="bg-mist text-left text-xs font-medium text-muted">
           <tr><th className="p-3">Order</th><th className="hidden p-3 md:table-cell">Date</th><th className="p-3">Customer</th><th className="hidden p-3 lg:table-cell">Payment</th><th className="hidden p-3 sm:table-cell">Status</th><th className="p-3 text-right">Total</th></tr>
         </thead>
         <tbody className="divide-y divide-line">
           {list.map((o) => (
-            <tr key={o.publicId} className="hover:bg-ivory">
+            <tr key={o.publicId} className="hover:bg-paper">
               <td className="p-3 align-top">
                 <Link href={`/admin/orders/${o._id.toHexString()}`} className="font-medium hover:underline">{o.number}</Link>
                 <span className="block text-xs text-muted md:hidden">{formatDate(o.createdAt)}</span>

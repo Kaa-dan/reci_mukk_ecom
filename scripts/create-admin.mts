@@ -16,7 +16,7 @@ if (password.length < 12) {
 const uri = process.env.MONGODB_URI;
 if (!uri) throw new Error("MONGODB_URI is not set (see .env.example)");
 const client = await new MongoClient(uri).connect();
-const admins = client.db(process.env.MONGODB_DB || "jorzz_aura").collection("admins");
+const admins = client.db(process.env.MONGODB_DB || "recimukk").collection("admins");
 await admins.createIndex({ email: 1 }, { unique: true });
 await admins.updateOne(
   { email: email.trim().toLowerCase() },

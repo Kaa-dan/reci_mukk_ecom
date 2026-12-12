@@ -20,7 +20,7 @@ export type CartLine = {
 
 type CartState = { lines: CartLine[]; open: boolean };
 
-const STORAGE_KEY = "jorzz-aura-cart-v2";
+const STORAGE_KEY = "recimukk-cart-v2";
 const serverState: CartState = { lines: [], open: false };
 
 let state: CartState = serverState;

@@ -28,7 +28,7 @@ export function HeroBanners({ banners }: { banners: HeroBanner[] }) {
 
   return (
     <section
-      className="relative isolate overflow-hidden bg-cream"
+      className="relative isolate overflow-hidden rounded-2xl bg-mist"
       aria-roledescription="carousel"
       aria-label="Featured"
       onPointerEnter={() => setPaused(true)}
@@ -58,15 +58,15 @@ export function HeroBanners({ banners }: { banners: HeroBanner[] }) {
               {/* Keeps the text readable on any photo */}
               <div
                 className={`absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r ${
-                  light ? "from-ink/70 via-ink/25 to-transparent" : "from-ivory/85 via-ivory/30 to-transparent"
+                  light ? "from-ink/70 via-ink/25 to-transparent" : "from-paper/85 via-paper/30 to-transparent"
                 }`}
               />
               <div className="absolute inset-0 flex items-end sm:items-center">
                 <div className="mx-auto w-full max-w-[90rem] px-5 pb-14 sm:px-8 sm:pb-0">
-                  <div className={`max-w-xl ${light ? "text-ivory" : "text-ink"}`}>
-                    {b.eyebrow && <p className={`eyebrow ${light ? "!text-ivory/85" : ""}`}>{b.eyebrow}</p>}
-                    <h2 className="mt-3 font-serif text-[2.6rem] font-normal leading-[1] sm:text-6xl lg:mt-4 lg:text-[5rem]">{b.title}</h2>
-                    {b.subtitle && <p className={`mt-4 max-w-md text-base leading-relaxed sm:text-lg ${light ? "text-ivory/85" : "text-ink/75"}`}>{b.subtitle}</p>}
+                  <div className={`max-w-xl ${light ? "text-paper" : "text-ink"}`}>
+                    {b.eyebrow && <p className={`eyebrow ${light ? "!text-paper/85" : ""}`}>{b.eyebrow}</p>}
+                    <h2 className="mt-3 font-display text-[2.6rem] leading-[1] sm:text-6xl lg:mt-4 lg:text-[5rem]">{b.title}</h2>
+                    {b.subtitle && <p className={`mt-4 max-w-md text-base leading-relaxed sm:text-lg ${light ? "text-paper/85" : "text-ink/75"}`}>{b.subtitle}</p>}
                     {b.ctaLabel && b.ctaHref && (
                       <Link href={b.ctaHref} className={`btn mt-7 max-sm:w-full ${light ? "btn-light" : "btn-dark"}`} tabIndex={many && n !== i ? -1 : undefined}>
                         {b.ctaLabel}
@@ -95,7 +95,7 @@ export function HeroBanners({ banners }: { banners: HeroBanner[] }) {
                 key={icon}
                 type="button"
                 onClick={() => go(i + (k ? 1 : -1))}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-ivory/90 shadow-sm transition-colors hover:bg-ink hover:text-ivory"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-paper/90 shadow-sm transition-colors hover:bg-ink hover:text-paper"
                 aria-label={k ? "Next slide" : "Previous slide"}
               >
                 <Icon name={icon} className="h-4 w-4" />

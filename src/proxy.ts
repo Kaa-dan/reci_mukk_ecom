@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { adminHost, SESSION_COOKIE, verifySession } from "@/lib/session-token";
+import { adminHost, SESSION_COOKIE, sharedHost, verifySession } from "@/lib/session-token";
 
 // Host-based routing:
-//   jorzzaura.com/...             -> storefront; /admin/* returns 404
-//   admin.jorzzaura.com/admin/... -> admin panel, login required; nothing else is served there
+//   recimukk.com/...             -> storefront; /admin/* returns 404
+//   admin.recimukk.com/admin/... -> admin panel, login required; nothing else is served there
+// If ADMIN_HOST is the same host as SITE_URL, both are served there and /admin still needs a login.
 // URLs keep the /admin prefix on purpose: Server Action redirects are rendered
 // without passing through this proxy, so a rewrite here would break them.
 // Admin pages and actions also check the session themselves (see requireAdmin).
@@ -19,9 +20,12 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Admin subdomain serves only the admin panel.
-  if (pathname === "/") return redirectTo(req, "/admin");
-  if (pathname !== "/admin" && !pathname.startsWith("/admin/")) {
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  if (!isAdminPath) {
+    // One address for both: everything outside /admin is the shop.
+    if (sharedHost()) return NextResponse.next();
+    // Admin subdomain serves only the admin panel.
+    if (pathname === "/") return redirectTo(req, "/admin");
     return new NextResponse("Not found", { status: 404 });
   }
 

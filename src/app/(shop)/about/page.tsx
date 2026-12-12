@@ -2,40 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductArt } from "@/components/ProductArt";
 import { getProducts } from "@/lib/server/catalog";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Our story",
-  description: "Why we started Jorzz Aura: beautiful gold jewellery that lasts, and is kind to every skin type.",
+  title: "About",
+  description: `What ${site.name} sells and how we choose it.`,
 };
 
-// Replace this copy with your own founder story.
+// Replace this copy with your own story.
 export default async function AboutPage() {
-  const product = (await getProducts()).find((p) => p.category === "necklaces");
+  const product = (await getProducts()).find((p) => p.category === "desk");
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-10 sm:px-6 sm:pt-14">
-      <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-2">
-        <div className="relative -mx-5 aspect-[4/5] overflow-hidden sm:mx-0 sm:aspect-[16/10] lg:aspect-[4/5]">
+    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-6 sm:px-8 sm:pt-12">
+      <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="relative aspect-square overflow-hidden rounded-3xl bg-mist sm:aspect-[16/10] lg:aspect-square" style={{ background: product?.tint }}>
           {product && <ProductArt product={product} sizes="(min-width: 1024px) 50vw, 100vw" />}
         </div>
         <div className="max-w-xl">
-          <p className="eyebrow">Our story</p>
-          <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.05] sm:text-6xl sm:leading-tight">
-            Jewellery that keeps up with you
-          </h1>
-          <div className="mt-6 space-y-4 leading-relaxed text-muted">
-            <p>
-              Jorzz Aura began with a simple frustration: pretty pieces that turned green in a week, and
-              earrings that left our ears sore. Fine gold was beautiful but out of reach for everyday wear.
-            </p>
-            <p>
-              So we set out to make the in-between. Pieces with the warmth of 18K gold, built on a
-              hypoallergenic base and sealed against tarnish, at prices that let you build a collection.
-            </p>
-            <p>
-              Every design is made to be worn daily: to work, to the gym, to dinner and back again.
-            </p>
+          <h1 className="font-display text-[2.6rem] leading-[1.02] sm:text-6xl">Gadgets you&apos;ll use every day</h1>
+          <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+            <p>{site.name} is a gadget shop for the things you reach for daily: what you listen on, charge with, wear and type on.</p>
+            <p>Most gadget pages bury the useful part. Ours start with it. You see the battery life, the ports and what it works with, then decide.</p>
           </div>
-          <Link href="/shop" className="btn btn-dark mt-8 max-sm:w-full">Explore the collection</Link>
+          <Link href="/shop" className="btn btn-dark mt-8 max-sm:w-full">Shop all gadgets</Link>
         </div>
       </div>
     </div>

@@ -23,7 +23,7 @@ export default async function StockHistoryPage({ searchParams }: PageProps<"/adm
           <Link
             key={k}
             href={k ? `/admin/inventory/history?reason=${k}` : "/admin/inventory/history"}
-            className={`shrink-0 border px-3 py-2 text-xs uppercase tracking-[0.12em] ${(reason ?? "") === k ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
+            className={`shrink-0 border px-3 py-2 text-xs font-medium ${(reason ?? "") === k ? "border-ink bg-ink text-paper" : "border-line bg-white"}`}
           >
             {l}
           </Link>

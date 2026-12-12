@@ -2,7 +2,15 @@
 // Live product data comes from MongoDB (see src/lib/server/catalog.ts);
 // `seedProducts` is only used by `npm run db:seed`.
 
-export type CategorySlug = "necklaces" | "earrings" | "rings" | "bracelets" | "anklets";
+export type CategorySlug = "audio" | "wearables" | "charging" | "smart-home" | "desk";
+
+export const connections = [
+  { key: "bluetooth", label: "Bluetooth" },
+  { key: "wifi", label: "Wi-Fi" },
+  { key: "usb-c", label: "USB-C" },
+  { key: "none", label: "Other" },
+] as const;
+export type Connectivity = (typeof connections)[number]["key"];
 
 export type Category = {
   slug: CategorySlug;
@@ -10,7 +18,7 @@ export type Category = {
   blurb: string;
 };
 
-/** Stock held for one value of a product's option, e.g. ring size 7. */
+/** Stock held for one value of a product's option, e.g. colour Graphite. */
 export type Variant = { value: string; stock: number };
 
 /** What the storefront sees. Never add cost or supplier data here: it is sent to browsers. */
@@ -27,7 +35,8 @@ export type Product = {
   option?: { name: string; values: string[] };
   /** Per-value stock when the product has an option; `stock` is then their sum. */
   variants?: Variant[];
-  stone?: "none" | "pearl" | "zircon" | "emerald" | "ruby";
+  /** How it connects; used for storefront filters. */
+  connectivity?: Connectivity;
   bestseller?: boolean;
   isNew?: boolean;
   /** Main photo (the first of `images`). */
@@ -43,7 +52,7 @@ export type Product = {
 /** Admin-only fields, kept off the storefront. */
 export type ProductPrivate = {
   sku?: string;
-  /** Weighted average cost per piece (what you paid). */
+  /** Weighted average cost per unit (what you paid). */
   costPrice?: number;
   supplier?: string;
   weightGrams?: number;
@@ -62,189 +71,171 @@ export function stockFor(p: Pick<Product, "stock" | "variants">, value?: string)
 }
 
 /** The fields needed to draw a product thumbnail (also stored in the cart). */
-export type ProductArtInfo = Pick<Product, "slug" | "name" | "category" | "stone" | "tint" | "image" | "images">;
+export type ProductArtInfo = Pick<Product, "slug" | "name" | "category" | "connectivity" | "tint" | "image" | "images">;
 
 export type SeedProduct = Omit<Product, "id" | "stock" | "active" | "variants" | "images">;
 
 export const categories: Category[] = [
-  { slug: "necklaces", name: "Necklaces", blurb: "Pendants, chains and layering pieces" },
-  { slug: "earrings", name: "Earrings", blurb: "Huggies, hoops and statement drops" },
-  { slug: "rings", name: "Rings", blurb: "Stackable bands and cocktail rings" },
-  { slug: "bracelets", name: "Bracelets", blurb: "Cuffs, chains and charm bracelets" },
-  { slug: "anklets", name: "Anklets", blurb: "Delicate chains for bare feet" },
+  { slug: "audio", name: "Audio", blurb: "Earbuds, headphones and speakers" },
+  { slug: "wearables", name: "Wearables", blurb: "Watches and bands for everyday tracking" },
+  { slug: "charging", name: "Charging", blurb: "Chargers, power banks and docks" },
+  { slug: "smart-home", name: "Smart home", blurb: "Plugs and lights you control from your phone" },
+  { slug: "desk", name: "Desk", blurb: "Keyboards and hubs for a tidier setup" },
 ];
 
-const ringSizes = { name: "Size", values: ["6", "7", "8", "9"] };
-const necklaceLength = { name: "Length", values: ['16"', '18"', '20"'] };
-
-const baseDetails = [
-  "18K gold plated over 316L stainless steel",
-  "Anti-tarnish protective coating",
-  "Hypoallergenic: nickel-free and lead-free",
-];
+// SAMPLE catalogue: placeholder products, specs and prices. Replace them with
+// your real stock in the admin before taking orders.
+const colours = { name: "Colour", values: ["Graphite", "Cloud"] };
 
 export const seedProducts: SeedProduct[] = [
   {
-    slug: "luna-pendant-necklace",
-    name: "Luna Pendant Necklace",
-    category: "necklaces",
-    price: 1299,
-    compareAtPrice: 1699,
-    short: "A crescent moon on a fine cable chain.",
-    description:
-      "Our most-loved everyday necklace. A polished crescent pendant hangs from a delicate cable chain, made to be worn alone or layered.",
-    details: [...baseDetails, "Pendant: 14 mm", "Lobster clasp with 2\" extender"],
-    option: necklaceLength,
-    stone: "none",
+    slug: "pulse-wireless-earbuds",
+    name: "Pulse Wireless Earbuds",
+    category: "audio",
+    price: 2499,
+    compareAtPrice: 3499,
+    short: "Pocket-size buds with noise cancelling.",
+    description: "Small, light earbuds for calls and commutes. Tap to switch between noise cancelling and hearing what's around you.",
+    details: ["Bluetooth 5.3", "Active noise cancelling", "6 hours per charge, 24 with the case", "USB-C charging case", "Three ear tip sizes in the box"],
+    option: colours,
+    connectivity: "bluetooth",
     bestseller: true,
-    tint: "#F3E9DF",
+    tint: "#DDE5EA",
   },
   {
-    slug: "pearl-drop-necklace",
-    name: "Pearl Drop Necklace",
-    category: "necklaces",
-    price: 1499,
-    short: "A single freshwater-style pearl, softly glowing.",
-    description:
-      "A single lustrous pearl on a whisper-thin chain. Quietly elegant from desk to dinner.",
-    details: [...baseDetails, "Shell pearl: 8 mm", "Adjustable length"],
-    option: necklaceLength,
-    stone: "pearl",
-    isNew: true,
-    tint: "#EEE6E1",
+    slug: "drift-over-ear-headphones",
+    name: "Drift Over-Ear Headphones",
+    category: "audio",
+    price: 4999,
+    compareAtPrice: 6499,
+    short: "Soft cushions, long battery, quiet flights.",
+    description: "Over-ear headphones made for long sessions. The cushions are deep, the headband folds flat, and a wired mode takes over when the battery runs out.",
+    details: ["Bluetooth 5.3 and 3.5 mm wired", "Active noise cancelling", "Up to 40 hours of playback", "40 mm drivers", "Folds flat"],
+    option: colours,
+    connectivity: "bluetooth",
+    bestseller: true,
+    tint: "#FFDCCB",
   },
   {
-    slug: "aura-layered-chain",
-    name: "Aura Layered Chain",
-    category: "necklaces",
+    slug: "boulder-mini-speaker",
+    name: "Boulder Mini Speaker",
+    category: "audio",
     price: 1799,
-    compareAtPrice: 2199,
-    short: "Two chains, one clasp, zero tangles.",
-    description:
-      "A pre-layered paperclip and snake chain duo, joined on a single clasp so the layered look takes seconds.",
-    details: [...baseDetails, "Two lengths: 16\" and 18\"", "Single lobster clasp"],
-    stone: "none",
-    bestseller: true,
-    tint: "#F1E4D3",
-  },
-  {
-    slug: "everyday-huggie-hoops",
-    name: "Everyday Huggie Hoops",
-    category: "earrings",
-    price: 899,
-    short: "Chunky little hoops you never take off.",
-    description:
-      "Thick, comfortable huggies with a click-shut hinge. Sleep, shower, repeat. They're built for it.",
-    details: [...baseDetails, "Diameter: 12 mm", "Hinged click closure"],
-    stone: "none",
-    bestseller: true,
-    tint: "#F5EBE0",
-  },
-  {
-    slug: "zircon-drop-earrings",
-    name: "Zircon Drop Earrings",
-    category: "earrings",
-    price: 1199,
-    short: "A sparkling teardrop for evenings out.",
-    description:
-      "Brilliant-cut zircon teardrops suspended from slim gold hoops. Catches every light in the room.",
-    details: [...baseDetails, "AAA cubic zirconia", "Drop length: 28 mm"],
-    stone: "zircon",
+    short: "Big enough for a room, small enough for a bag.",
+    description: "A compact speaker with a carry loop. Pair two for stereo, or take one to the terrace.",
+    details: ["Bluetooth 5.3", "10 W output", "Up to 12 hours of playback", "IPX5 splash resistant", "USB-C charging"],
+    connectivity: "bluetooth",
     isNew: true,
-    tint: "#ECE7EE",
+    tint: "#E3E6D6",
   },
   {
-    slug: "pearl-studs",
-    name: "Classic Pearl Studs",
-    category: "earrings",
-    price: 699,
-    short: "The pair every jewellery box needs.",
-    description:
-      "Round pearls set on gold posts. Timeless, light and kind to sensitive ears.",
-    details: [...baseDetails, "Pearl: 6 mm", "Butterfly backs"],
-    stone: "pearl",
-    tint: "#F2ECE6",
-  },
-  {
-    slug: "signet-stack-ring",
-    name: "Signet Stack Ring",
-    category: "rings",
-    price: 999,
-    short: "A modern signet with a softly domed face.",
-    description:
-      "A chunky oval signet that anchors any ring stack. Engraving-ready.",
-    details: [...baseDetails, "Face: 10 x 8 mm", "Comfort-fit band"],
-    option: ringSizes,
-    stone: "none",
+    slug: "orbit-smartwatch",
+    name: "Orbit Smartwatch",
+    category: "wearables",
+    price: 3999,
+    compareAtPrice: 4999,
+    short: "Notifications, workouts and sleep on your wrist.",
+    description: "A bright always-on display with your messages, steps and sleep at a glance. Swap the strap without tools.",
+    details: ["1.43 inch AMOLED display", "Heart rate and sleep tracking", "Up to 7 days of battery", "Works with Android and iPhone", "22 mm quick-release strap"],
+    option: colours,
+    connectivity: "bluetooth",
     bestseller: true,
-    tint: "#F4E7D8",
+    tint: "#D8DEE3",
   },
   {
-    slug: "emerald-halo-ring",
-    name: "Emerald Halo Ring",
-    category: "rings",
-    price: 1399,
-    compareAtPrice: 1799,
-    short: "A green centre stone ringed with sparkle.",
-    description:
-      "A vivid emerald-green zircon surrounded by a halo of tiny clear stones. Your new statement piece.",
-    details: [...baseDetails, "Centre stone: 6 mm", "Lab-made coloured zircon"],
-    option: ringSizes,
-    stone: "emerald",
+    slug: "loop-fitness-band",
+    name: "Loop Fitness Band",
+    category: "wearables",
+    price: 1499,
+    short: "Light tracking, two weeks between charges.",
+    description: "A slim band that counts steps, tracks sleep and buzzes for calls, without feeling like a watch.",
+    details: ["1.1 inch colour display", "Step, heart rate and sleep tracking", "Up to 14 days of battery", "5 ATM water resistance"],
+    connectivity: "bluetooth",
     isNew: true,
-    tint: "#E5EBE3",
+    tint: "#FFE3D4",
   },
   {
-    slug: "twist-band-ring",
-    name: "Twist Band Ring",
-    category: "rings",
-    price: 749,
-    short: "A slim rope twist made for stacking.",
-    description:
-      "A fine twisted band that adds texture to any stack, or stands quietly on its own.",
-    details: [...baseDetails, "Band width: 2 mm"],
-    option: ringSizes,
-    stone: "none",
-    tint: "#F3EADF",
-  },
-  {
-    slug: "tennis-bracelet",
-    name: "Zircon Tennis Bracelet",
-    category: "bracelets",
+    slug: "brick-65w-gan-charger",
+    name: "Brick 65W GaN Charger",
+    category: "charging",
     price: 1999,
-    compareAtPrice: 2499,
-    short: "A continuous line of sparkle.",
-    description:
-      "Prong-set zircons all the way round. Dress it up or wear it with a tee.",
-    details: [...baseDetails, "Stone size: 3 mm", "Box clasp with safety latch"],
-    stone: "zircon",
+    compareAtPrice: 2799,
+    short: "One plug for your laptop, phone and buds.",
+    description: "A small wall charger with three ports and enough power for most USB-C laptops.",
+    details: ["65 W total output", "2 USB-C ports, 1 USB-A port", "USB Power Delivery 3.0", "Indian plug"],
+    connectivity: "usb-c",
     bestseller: true,
-    tint: "#EDE8EF",
+    tint: "#E8E4DA",
   },
   {
-    slug: "ruby-charm-bracelet",
-    name: "Ruby Charm Bracelet",
-    category: "bracelets",
-    price: 1099,
-    short: "A fine chain with a single red heart.",
-    description:
-      "A dainty chain bracelet with a ruby-red heart charm. A sweet, giftable everyday piece.",
-    details: [...baseDetails, "Adjustable 6\" to 7.5\""],
-    stone: "ruby",
-    tint: "#F3E4E2",
+    slug: "reserve-20000-power-bank",
+    name: "Reserve 20,000 Power Bank",
+    category: "charging",
+    price: 2299,
+    short: "Several phone charges in one slab.",
+    description: "A high-capacity power bank with a percentage display, so you always know what's left.",
+    details: ["20,000 mAh", "22.5 W fast charging", "1 USB-C in/out, 2 USB-A out", "Battery percentage display"],
+    connectivity: "usb-c",
+    tint: "#DCE4DF",
   },
   {
-    slug: "beach-anklet",
-    name: "Satellite Beach Anklet",
-    category: "anklets",
-    price: 799,
-    short: "Tiny gold beads on a fine chain.",
-    description:
-      "A satellite-bead chain that sits perfectly on the ankle. Made for sandals and sunshine.",
-    details: [...baseDetails, "Adjustable 9\" to 11\""],
-    stone: "none",
+    slug: "trio-charging-stand",
+    name: "Trio Charging Stand",
+    category: "charging",
+    price: 2999,
+    short: "Phone, watch and buds on one stand.",
+    description: "One cable in, three devices charged. The magnetic pad holds your phone upright while you work.",
+    details: ["15 W magnetic phone pad", "Watch and earbud pads", "USB-C input", "Cable in the box"],
+    connectivity: "usb-c",
     isNew: true,
-    tint: "#F5EDE2",
+    tint: "#E2E0EA",
+  },
+  {
+    slug: "switch-smart-plug",
+    name: "Switch Smart Plug",
+    category: "smart-home",
+    price: 899,
+    short: "Turn anything on or off from your phone.",
+    description: "Schedule a lamp, cut standby power, or check whether you left the iron on.",
+    details: ["16 A rated", "2.4 GHz Wi-Fi", "Timers and schedules", "Energy use monitoring"],
+    connectivity: "wifi",
+    bestseller: true,
+    tint: "#DFE7EC",
+  },
+  {
+    slug: "beam-desk-lamp",
+    name: "Beam Smart Desk Lamp",
+    category: "smart-home",
+    price: 2199,
+    short: "Warm for evenings, cool for deadlines.",
+    description: "An adjustable lamp with touch controls and app schedules. Moves from warm to cool light as the day goes on.",
+    details: ["2700 K to 6500 K", "Touch dimming", "2.4 GHz Wi-Fi", "Adjustable arm"],
+    connectivity: "wifi",
+    tint: "#F6E7C9",
+  },
+  {
+    slug: "tactile-75-keyboard",
+    name: "Tactile 75 Keyboard",
+    category: "desk",
+    price: 3499,
+    compareAtPrice: 4299,
+    short: "A compact mechanical board with a volume knob.",
+    description: "Seventy-five percent layout, hot-swappable switches and a knob that does what you tell it to.",
+    details: ["75% layout", "Hot-swappable tactile switches", "Bluetooth, 2.4 GHz and USB-C", "Mac and Windows keycaps"],
+    connectivity: "bluetooth",
+    isNew: true,
+    tint: "#DADFE2",
+  },
+  {
+    slug: "seven-port-usb-c-hub",
+    name: "Seven-Port USB-C Hub",
+    category: "desk",
+    price: 1699,
+    short: "The ports your laptop left out.",
+    description: "HDMI, USB-A, card readers and pass-through charging from a single USB-C cable.",
+    details: ["4K HDMI at 60 Hz", "2 USB-A 3.0, 1 USB-C data", "SD and microSD readers", "100 W pass-through charging"],
+    connectivity: "usb-c",
+    tint: "#E6E8E3",
   },
 ];
 
@@ -255,5 +246,5 @@ export function getCategory(slug: string) {
 }
 
 export function toArtInfo(p: ProductArtInfo): ProductArtInfo {
-  return { slug: p.slug, name: p.name, category: p.category, stone: p.stone, tint: p.tint, image: p.image };
+  return { slug: p.slug, name: p.name, category: p.category, connectivity: p.connectivity, tint: p.tint, image: p.image };
 }

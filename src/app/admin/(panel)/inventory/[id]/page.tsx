@@ -49,7 +49,7 @@ export default async function ProductStockPage({ params }: PageProps<"/admin/inv
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="In stock" value={p.stock} hint={p.stock <= p.lowStockAt ? `Alert at ${p.lowStockAt}` : undefined} tone={p.stock <= 0 ? "red" : p.stock <= p.lowStockAt ? "amber" : undefined} />
         <Stat label="Average cost" value={p.costPrice != null ? formatCost(p.costPrice) : "—"} hint={`Sells at ${formatPrice(p.price)}`} />
-        <Stat label="Margin" value={p.costPrice != null ? pct(((p.price - p.costPrice) / p.price) * 100) : "—"} hint={p.costPrice != null ? `${formatCost(p.price - p.costPrice)} per piece` : "Add a cost"} />
+        <Stat label="Margin" value={p.costPrice != null ? pct(((p.price - p.costPrice) / p.price) * 100) : "—"} hint={p.costPrice != null ? `${formatCost(p.price - p.costPrice)} per unit` : "Add a cost"} />
         <Stat label="Sold, last 30 days" value={sold30} hint={daysLeft != null ? `About ${daysLeft} days of stock left` : undefined} />
       </ul>
 
@@ -64,15 +64,15 @@ export default async function ProductStockPage({ params }: PageProps<"/admin/inv
       )}
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2 lg:gap-6">
-        <Card title="Receive stock" description="New pieces from a supplier. Records what you paid.">
+        <Card title="Receive stock" description="New units from a supplier. Records what you paid.">
           <ReceiveStockForm id={id} optionName={p.option?.name} variants={variants} supplier={p.supplier} costPrice={p.costPrice} />
         </Card>
-        <Card title="Adjust stock" description="After a count, or for damaged, lost or returned pieces.">
+        <Card title="Adjust stock" description="After a count, or for damaged, lost or returned units.">
           <AdjustStockForm id={id} optionName={p.option?.name} variants={variants} />
         </Card>
       </div>
 
-      <h2 className="mb-4 mt-10 font-serif text-2xl">History</h2>
+      <h2 className="mb-4 mt-10 font-display text-2xl">History</h2>
       <MovesTable moves={moves} />
     </>
   );

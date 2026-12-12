@@ -3,8 +3,8 @@ import { GridFSBucket, MongoClient, type Db, type ObjectId } from "mongodb";
 import type { AdminProduct } from "@/lib/products";
 
 declare global {
-  var _jorzzMongo: Promise<MongoClient> | undefined;
-  var _jorzzIndexes: Promise<unknown> | undefined;
+  var _recimukkMongo: Promise<MongoClient> | undefined;
+  var _recimukkIndexes: Promise<unknown> | undefined;
 }
 
 function getClient() {
@@ -12,18 +12,18 @@ function getClient() {
   if (!uri) throw new Error("MONGODB_URI is not set. Copy .env.example to .env.local.");
   // Reuse one client across hot reloads and route invocations.
   // ignoreUndefined: optional fields left undefined are omitted, never stored as null.
-  if (!globalThis._jorzzMongo) {
-    globalThis._jorzzMongo = new MongoClient(uri, { maxPoolSize: 10, ignoreUndefined: true }).connect().catch((err) => {
-      globalThis._jorzzMongo = undefined; // allow a retry on the next request
+  if (!globalThis._recimukkMongo) {
+    globalThis._recimukkMongo = new MongoClient(uri, { maxPoolSize: 10, ignoreUndefined: true }).connect().catch((err) => {
+      globalThis._recimukkMongo = undefined; // allow a retry on the next request
       throw err;
     });
   }
-  return globalThis._jorzzMongo;
+  return globalThis._recimukkMongo;
 }
 
 export async function getDb(): Promise<Db> {
-  const db = (await getClient()).db(process.env.MONGODB_DB || "jorzz_aura");
-  globalThis._jorzzIndexes ??= ensureIndexes(db);
+  const db = (await getClient()).db(process.env.MONGODB_DB || "recimukk");
+  globalThis._recimukkIndexes ??= ensureIndexes(db);
   return db;
 }
 
@@ -41,7 +41,7 @@ async function ensureIndexes(db: Db) {
       db.collection("orders").createIndex({ "coupon.code": 1, "customer.phone": 1 }, { sparse: true }),
     ]);
   } catch (err) {
-    globalThis._jorzzIndexes = undefined; // try again on the next request
+    globalThis._recimukkIndexes = undefined; // try again on the next request
     console.error("Creating indexes failed", err);
   }
 }
@@ -76,7 +76,7 @@ export type OrderItem = {
 export type OrderDoc = {
   _id: ObjectId;
   publicId: string; // unguessable id used in customer-facing URLs
-  number: string; // human order number, e.g. JA1001
+  number: string; // human order number, e.g. RM1001
   items: OrderItem[];
   subtotal: number;
   /** Coupon discount, taken off the subtotal. */
