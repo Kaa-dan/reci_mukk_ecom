@@ -2,7 +2,8 @@
 // Live product data comes from MongoDB (see src/lib/server/catalog.ts);
 // `seedProducts` is only used by `npm run db:seed`.
 
-export type CategorySlug = "audio" | "wearables" | "charging" | "smart-home" | "desk";
+/** Categories are managed in the admin, so any slug is possible. */
+export type CategorySlug = string;
 
 export const connections = [
   { key: "bluetooth", label: "Bluetooth" },
@@ -16,6 +17,8 @@ export type Category = {
   slug: CategorySlug;
   name: string;
   blurb: string;
+  /** Photo for the home page tile; without one, a product from the category is shown. */
+  image?: string;
 };
 
 /** Stock held for one value of a product's option, e.g. colour Graphite. */
@@ -75,12 +78,15 @@ export type ProductArtInfo = Pick<Product, "slug" | "name" | "category" | "conne
 
 export type SeedProduct = Omit<Product, "id" | "stock" | "active" | "variants" | "images">;
 
-export const categories: Category[] = [
-  { slug: "audio", name: "Audio", blurb: "Earbuds, headphones and speakers" },
-  { slug: "wearables", name: "Wearables", blurb: "Watches and bands for everyday tracking" },
-  { slug: "charging", name: "Charging", blurb: "Chargers, power banks and docks" },
-  { slug: "smart-home", name: "Smart home", blurb: "Plugs and lights you control from your phone" },
-  { slug: "desk", name: "Desk", blurb: "Keyboards and hubs for a tidier setup" },
+// Starting categories. Once the admin has saved its own, those are used instead
+// (see getCategories in src/lib/server/catalog.ts).
+export const defaultCategories: Category[] = [
+  { slug: "earbuds", name: "Earbuds", blurb: "AirPod-style wireless pairs with a charging case" },
+  { slug: "headsets", name: "Headsets", blurb: "Over-ear headphones for music, calls and gaming" },
+  { slug: "mics", name: "Mics", blurb: "Clip-on, desk and karaoke microphones" },
+  { slug: "speakers", name: "Speakers", blurb: "Portable speakers, party speakers and soundbars" },
+  { slug: "chargers", name: "Chargers", blurb: "Wall chargers, car chargers and power banks" },
+  { slug: "watches", name: "Watches", blurb: "Smartwatches and fitness bands" },
 ];
 
 // SAMPLE catalogue: placeholder products, specs and prices. Replace them with
@@ -91,7 +97,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "pulse-wireless-earbuds",
     name: "Pulse Wireless Earbuds",
-    category: "audio",
+    category: "earbuds",
     price: 2499,
     compareAtPrice: 3499,
     short: "Pocket-size buds with noise cancelling.",
@@ -105,7 +111,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "drift-over-ear-headphones",
     name: "Drift Over-Ear Headphones",
-    category: "audio",
+    category: "headsets",
     price: 4999,
     compareAtPrice: 6499,
     short: "Soft cushions, long battery, quiet flights.",
@@ -119,7 +125,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "boulder-mini-speaker",
     name: "Boulder Mini Speaker",
-    category: "audio",
+    category: "speakers",
     price: 1799,
     short: "Big enough for a room, small enough for a bag.",
     description: "A compact speaker with a carry loop. Pair two for stereo, or take one to the terrace.",
@@ -131,7 +137,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "orbit-smartwatch",
     name: "Orbit Smartwatch",
-    category: "wearables",
+    category: "watches",
     price: 3999,
     compareAtPrice: 4999,
     short: "Notifications, workouts and sleep on your wrist.",
@@ -145,7 +151,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "loop-fitness-band",
     name: "Loop Fitness Band",
-    category: "wearables",
+    category: "watches",
     price: 1499,
     short: "Light tracking, two weeks between charges.",
     description: "A slim band that counts steps, tracks sleep and buzzes for calls, without feeling like a watch.",
@@ -157,7 +163,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "brick-65w-gan-charger",
     name: "Brick 65W GaN Charger",
-    category: "charging",
+    category: "chargers",
     price: 1999,
     compareAtPrice: 2799,
     short: "One plug for your laptop, phone and buds.",
@@ -170,7 +176,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "reserve-20000-power-bank",
     name: "Reserve 20,000 Power Bank",
-    category: "charging",
+    category: "chargers",
     price: 2299,
     short: "Several phone charges in one slab.",
     description: "A high-capacity power bank with a percentage display, so you always know what's left.",
@@ -181,7 +187,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "trio-charging-stand",
     name: "Trio Charging Stand",
-    category: "charging",
+    category: "chargers",
     price: 2999,
     short: "Phone, watch and buds on one stand.",
     description: "One cable in, three devices charged. The magnetic pad holds your phone upright while you work.",
@@ -191,59 +197,155 @@ export const seedProducts: SeedProduct[] = [
     tint: "#E2E0EA",
   },
   {
-    slug: "switch-smart-plug",
-    name: "Switch Smart Plug",
-    category: "smart-home",
-    price: 899,
-    short: "Turn anything on or off from your phone.",
-    description: "Schedule a lamp, cut standby power, or check whether you left the iron on.",
-    details: ["16 A rated", "2.4 GHz Wi-Fi", "Timers and schedules", "Energy use monitoring"],
-    connectivity: "wifi",
-    bestseller: true,
-    tint: "#DFE7EC",
-  },
-  {
-    slug: "beam-desk-lamp",
-    name: "Beam Smart Desk Lamp",
-    category: "smart-home",
-    price: 2199,
-    short: "Warm for evenings, cool for deadlines.",
-    description: "An adjustable lamp with touch controls and app schedules. Moves from warm to cool light as the day goes on.",
-    details: ["2700 K to 6500 K", "Touch dimming", "2.4 GHz Wi-Fi", "Adjustable arm"],
-    connectivity: "wifi",
-    tint: "#F6E7C9",
-  },
-  {
-    slug: "tactile-75-keyboard",
-    name: "Tactile 75 Keyboard",
-    category: "desk",
-    price: 3499,
-    compareAtPrice: 4299,
-    short: "A compact mechanical board with a volume knob.",
-    description: "Seventy-five percent layout, hot-swappable switches and a knob that does what you tell it to.",
-    details: ["75% layout", "Hot-swappable tactile switches", "Bluetooth, 2.4 GHz and USB-C", "Mac and Windows keycaps"],
+    slug: "pebble-air-earbuds",
+    name: "Pebble Air Earbuds",
+    category: "earbuds",
+    price: 1499,
+    compareAtPrice: 1999,
+    short: "Open-fit buds with a stem, light enough to forget.",
+    description: "AirPod-style earbuds that rest in your ear without silicone tips. Tap the stem to answer calls or skip a track.",
+    details: ["Bluetooth 5.3", "Open fit, no ear tips", "5 hours per charge, 20 with the case", "USB-C charging case", "Touch controls"],
+    option: colours,
     connectivity: "bluetooth",
+    bestseller: true,
+    tint: "#E3E6D6",
+  },
+  {
+    slug: "pebble-pro-earbuds",
+    name: "Pebble Pro Earbuds",
+    category: "earbuds",
+    price: 2999,
+    compareAtPrice: 3999,
+    short: "Noise cancelling and a case that charges wirelessly.",
+    description: "A sealed fit with noise cancelling for travel, and a mode that lets voices through when you need them.",
+    details: ["Bluetooth 5.3", "Active noise cancelling", "7 hours per charge, 28 with the case", "USB-C and wireless charging case", "IPX4 sweat resistant"],
+    connectivity: "bluetooth",
+    isNew: true,
+    tint: "#FFE3D4",
+  },
+  {
+    slug: "relay-call-headset",
+    name: "Relay Call Headset",
+    category: "headsets",
+    price: 2799,
+    short: "A boom mic for calls, soft cushions for the day.",
+    description: "An over-ear headset with a microphone that sits near your mouth and folds away when the call ends.",
+    details: ["Bluetooth 5.2 and USB-C wired", "Fold-away boom mic", "Up to 30 hours of talk time", "Mute button on the ear cup"],
+    connectivity: "bluetooth",
+    isNew: true,
+    tint: "#DCE4DF",
+  },
+  {
+    slug: "arena-gaming-headset",
+    name: "Arena Gaming Headset",
+    category: "headsets",
+    price: 2299,
+    compareAtPrice: 2999,
+    short: "Wired, wide and comfortable through long matches.",
+    description: "Large over-ear cups, 50 mm drivers and a detachable mic. Plug it in and play.",
+    details: ["USB-C wired, USB-A adapter in the box", "50 mm drivers", "Detachable microphone", "Volume wheel on the cable"],
+    connectivity: "usb-c",
+    tint: "#E2E0EA",
+  },
+  {
+    slug: "clip-wireless-mic",
+    name: "Clip Wireless Mic",
+    category: "mics",
+    price: 1999,
+    compareAtPrice: 2799,
+    short: "Clip it on, plug in the receiver, start recording.",
+    description: "Two small clip-on mics and one receiver for your phone. Made for interviews, reels and classes.",
+    details: ["2 transmitters, 1 USB-C receiver", "Up to 20 m range in open space", "Up to 6 hours per charge", "Wind covers in the box"],
+    connectivity: "usb-c",
+    bestseller: true,
+    tint: "#FFDCCB",
+  },
+  {
+    slug: "studio-desk-mic",
+    name: "Studio Desk Mic",
+    category: "mics",
+    price: 3299,
+    short: "Clear voice for calls, streams and podcasts.",
+    description: "A USB microphone on a weighted stand, with a mute button and a headphone socket so you can hear yourself.",
+    details: ["USB-C connection", "Cardioid pickup", "Mute button and gain dial", "3.5 mm headphone monitoring"],
+    connectivity: "usb-c",
     isNew: true,
     tint: "#DADFE2",
   },
   {
-    slug: "seven-port-usb-c-hub",
-    name: "Seven-Port USB-C Hub",
-    category: "desk",
-    price: 1699,
-    short: "The ports your laptop left out.",
-    description: "HDMI, USB-A, card readers and pass-through charging from a single USB-C cable.",
-    details: ["4K HDMI at 60 Hz", "2 USB-A 3.0, 1 USB-C data", "SD and microSD readers", "100 W pass-through charging"],
+    slug: "encore-karaoke-mic",
+    name: "Encore Karaoke Mic",
+    category: "mics",
+    price: 1299,
+    compareAtPrice: 1699,
+    short: "A microphone with its own speaker built in.",
+    description: "Pair it with your phone, pick a song and sing. The speaker is in the handle, so there's nothing else to set up.",
+    details: ["Bluetooth 5.0", "5 W built-in speaker", "Up to 5 hours per charge", "Echo and volume controls"],
+    connectivity: "bluetooth",
+    tint: "#F6E7C9",
+  },
+  {
+    slug: "rally-party-speaker",
+    name: "Rally Party Speaker",
+    category: "speakers",
+    price: 6499,
+    compareAtPrice: 7999,
+    short: "Loud enough for the terrace, with a mic input.",
+    description: "A large portable speaker with a carry handle, lights you can switch off and a socket for a wired mic.",
+    details: ["Bluetooth 5.3", "60 W output", "Up to 10 hours of playback", "6.3 mm mic input", "USB-C charging"],
+    connectivity: "bluetooth",
+    bestseller: true,
+    tint: "#D8DEE3",
+  },
+  {
+    slug: "stretch-soundbar",
+    name: "Stretch Soundbar",
+    category: "speakers",
+    price: 4499,
+    short: "Clearer dialogue from a slim bar under the TV.",
+    description: "A compact soundbar that connects with one HDMI cable, or over Bluetooth when you want music.",
+    details: ["80 W output", "HDMI ARC, optical and Bluetooth", "Wall mount in the box", "Remote control"],
+    connectivity: "bluetooth",
+    tint: "#E8E4DA",
+  },
+  {
+    slug: "cube-20w-charger",
+    name: "Cube 20W USB-C Charger",
+    category: "chargers",
+    price: 799,
+    compareAtPrice: 1199,
+    short: "A small fast charger for your phone.",
+    description: "One USB-C port and enough power to fast charge most phones. Small enough to leave in your bag.",
+    details: ["20 W output", "1 USB-C port", "USB Power Delivery 3.0", "Indian plug", "Cable sold separately"],
+    connectivity: "usb-c",
+    bestseller: true,
+    tint: "#DFE7EC",
+  },
+  {
+    slug: "lane-car-charger",
+    name: "Lane Car Charger",
+    category: "chargers",
+    price: 699,
+    short: "Two ports for the drive.",
+    description: "Sits nearly flush in the car socket and charges two devices at once.",
+    details: ["38 W total output", "1 USB-C port, 1 USB-A port", "Works with 12 V and 24 V sockets"],
     connectivity: "usb-c",
     tint: "#E6E8E3",
   },
+  {
+    slug: "ridge-rugged-watch",
+    name: "Ridge Rugged Watch",
+    category: "watches",
+    price: 4499,
+    compareAtPrice: 5499,
+    short: "A tougher smartwatch for outdoor days.",
+    description: "A raised metal bezel, big buttons and a battery that lasts through a long trip.",
+    details: ["1.4 inch AMOLED display", "Built-in GPS", "Up to 14 days of battery", "5 ATM water resistance", "Works with Android and iPhone"],
+    connectivity: "bluetooth",
+    isNew: true,
+    tint: "#E3E6D6",
+  },
 ];
-
-export const categorySlugs = categories.map((c) => c.slug);
-
-export function getCategory(slug: string) {
-  return categories.find((c) => c.slug === slug);
-}
 
 export function toArtInfo(p: ProductArtInfo): ProductArtInfo {
   return { slug: p.slug, name: p.name, category: p.category, connectivity: p.connectivity, tint: p.tint, image: p.image };

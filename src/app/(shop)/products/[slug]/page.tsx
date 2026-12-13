@@ -10,8 +10,8 @@ import { Gallery } from "@/components/Gallery";
 import { ProductRow } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { productImages } from "@/lib/renders";
-import { getCategory, toArtInfo } from "@/lib/products";
-import { getProduct, getProducts, getRelated } from "@/lib/server/catalog";
+import { toArtInfo } from "@/lib/products";
+import { getCategory, getProduct, getProducts, getRelated } from "@/lib/server/catalog";
 import { formatPrice, site } from "@/lib/site";
 
 // Prerender every product at build time. Products added later in the admin
@@ -65,7 +65,7 @@ export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
 async function ProductDetails({ params }: { params: PageProps<"/products/[slug]">["params"] }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  const category = getCategory(product.category)!;
+  const category = await getCategory(product.category);
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
   const related = await getRelated(product, 8);
   const art = toArtInfo(product);
@@ -97,7 +97,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
       <nav aria-label="Breadcrumb" className="mb-4 text-[0.7rem] font-medium text-muted sm:mb-6">
         <Link href="/" className="inline-block py-1 hover:text-ink">Home</Link>
         <span className="mx-2">/</span>
-        <Link href={`/collections/${category.slug}`} className="inline-block py-1 hover:text-ink">{category.name}</Link>
+        <Link href={category ? `/collections/${category.slug}` : "/shop"} className="inline-block py-1 hover:text-ink">{category?.name ?? "Shop all"}</Link>
         <span className="mx-2 hidden sm:inline">/</span>
         <span className="hidden text-ink sm:inline">{product.name}</span>
       </nav>

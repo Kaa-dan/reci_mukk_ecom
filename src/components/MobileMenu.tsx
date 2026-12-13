@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
 
 type L = { href: string; label: string };
 
-export function MobileMenu({ links, edits }: { links: L[]; edits: L[] }) {
+export function MobileMenu({ links, edits, services }: { links: L[]; edits: L[]; services: L[] }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -51,7 +51,13 @@ export function MobileMenu({ links, edits }: { links: L[]; edits: L[] }) {
               ))}
             </ul>
             <div className="px-6 py-6">
-              <p className="eyebrow">Picks</p>
+              <p className="eyebrow">Services</p>
+              <ul className="mt-2 text-sm">
+                {services.map((s) => (
+                  <li key={s.href}><Link href={s.href} onClick={close} className="block py-2">{s.label}</Link></li>
+                ))}
+              </ul>
+              <p className="eyebrow mt-6">Picks</p>
               <ul className="mt-2 text-sm">
                 {edits.map((e) => (
                   <li key={e.href}><Link href={e.href} onClick={close} className="block py-2">{e.label}</Link></li>

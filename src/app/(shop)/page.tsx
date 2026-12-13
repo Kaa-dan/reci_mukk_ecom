@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { TabbedCarousel } from "@/components/Carousel";
 import { HeroBanners } from "@/components/HeroBanners";
@@ -5,10 +6,12 @@ import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductRow } from "@/components/ProductCard";
 import { Promises } from "@/components/Promises";
-import { categories, type Product } from "@/lib/products";
-import { getProducts } from "@/lib/server/catalog";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import type { Product } from "@/lib/products";
+import { getCategories, getProducts } from "@/lib/server/catalog";
 import { getStorefrontContent } from "@/lib/server/content";
 import { formatPrice } from "@/lib/site";
+import { scrapMessage } from "@/lib/whatsapp";
 
 const wrap = "mx-auto max-w-[90rem] px-5 sm:px-8";
 const h2 = "font-display text-[2rem] leading-[1.05] sm:text-5xl";
@@ -33,7 +36,9 @@ function HeroTile({ product, className = "", sizes }: { product: Product; classN
 }
 
 export default async function Home() {
-  const [all, { hero }] = await Promise.all([getProducts(), getStorefrontContent()]);
+  const [all, categories, { hero }] = await Promise.all([getProducts(), getCategories(), getStorefrontContent()]);
+  // A category with nothing to show would be an empty tile.
+  const shown = categories.filter((c) => c.image || all.some((p) => p.category === c.slug));
   const bestsellers = all.filter((p) => p.bestseller);
   const newIn = [...all.filter((p) => p.isNew), ...all.filter((p) => !p.isNew)].slice(0, 8);
   const under = all.filter((p) => p.price < 2000);
@@ -44,7 +49,7 @@ export default async function Home() {
     if (tiles.length < 3 && !tiles.some((t) => t.category === p.category)) tiles.push(p);
   }
   // The spec sheet shows a real product, so the numbers are always true to the catalogue.
-  const spec = all.find((p) => p.category === "charging" && p.details.length > 2) ?? all.find((p) => p.details.length > 2);
+  const spec = all.find((p) => p.category === "chargers" && p.details.length > 2) ?? all.find((p) => p.details.length > 2);
 
   return (
     <>
@@ -60,7 +65,7 @@ export default async function Home() {
               No guesswork.
             </h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-muted sm:mt-6">
-              Audio, wearables, chargers and desk gear, with the specs that matter listed first.
+              Earbuds, headsets, mics, speakers, chargers and watches, with the specs that matter listed first.
             </p>
             <div className="mt-7 flex flex-wrap gap-3 sm:mt-9">
               <Link href="/shop" className="btn btn-dark max-sm:flex-1">Shop all gadgets</Link>
@@ -80,16 +85,16 @@ export default async function Home() {
       {/* Categories */}
       <section className={`reveal ${wrap} pt-16 sm:pt-24`}>
         <h2 className={h2}>Shop by category</h2>
-        <ul className="mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          {categories.map((c, n) => {
+        <ul className={`mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:grid-cols-3 sm:gap-4 ${shown.length === 5 ? "lg:grid-cols-5" : shown.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-4"}`}>
+          {shown.map((c) => {
             const items = all.filter((p) => p.category === c.slug);
             const cover = items.find((p) => !tiles.includes(p)) ?? items[0];
             return (
-              <li key={c.slug} className={n === categories.length - 1 ? "max-sm:col-span-2" : ""}>
+              <li key={c.slug}>
                 <Link href={`/collections/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-mist">
-                  <div className={`relative overflow-hidden ${n === categories.length - 1 ? "aspect-[2/1] sm:aspect-square" : "aspect-square"}`} style={{ background: cover?.tint }}>
+                  <div className="relative aspect-square overflow-hidden" style={{ background: cover?.tint }}>
                     <div className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.06]">
-                      {cover && <ProductArt product={cover} sizes="(min-width: 1024px) 18vw, 50vw" />}
+                      {c.image ? <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" /> : cover && <ProductArt product={cover} sizes="(min-width: 1024px) 25vw, 50vw" />}
                     </div>
                   </div>
                   <div className="flex flex-1 items-start justify-between gap-2 p-4">
@@ -104,6 +109,25 @@ export default async function Home() {
             );
           })}
         </ul>
+      </section>
+
+      {/* Repairs and scrap mobiles */}
+      <section className={`reveal ${wrap} grid gap-4 pt-16 sm:pt-24 lg:grid-cols-2`}>
+        <div className="flex flex-col items-start rounded-3xl bg-mist p-6 sm:p-10">
+          <Icon name="wrench" className="h-8 w-8 text-signal-dark" />
+          <h2 className="mt-6 font-display text-3xl leading-tight sm:text-4xl">Mobile service</h2>
+          <p className="mb-8 mt-3 max-w-md leading-relaxed text-muted">Broken screen, tired battery or a phone that won&apos;t charge? Tell us the model and the problem on WhatsApp.</p>
+          <Link href="/mobile-service" className="btn btn-dark mt-auto max-sm:w-full">Book a repair</Link>
+        </div>
+        <div className="flex flex-col items-start rounded-3xl bg-wash p-6 sm:p-10">
+          <Icon name="phone" className="h-8 w-8 text-signal-dark" />
+          <h2 className="mt-6 font-display text-3xl leading-tight sm:text-4xl">Sell your scrap mobile</h2>
+          <p className="mb-8 mt-3 max-w-md leading-relaxed text-ink/75">Dead, cracked or just old. Send us a few photos on WhatsApp and we&apos;ll reply with an offer.</p>
+          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-4 max-sm:w-full">
+            <WhatsAppLink message={scrapMessage} className="btn btn-dark max-sm:w-full">Sell on WhatsApp</WhatsAppLink>
+            <Link href="/sell-scrap-mobile" className="link-u link-u-on text-sm font-medium">How it works</Link>
+          </div>
+        </div>
       </section>
 
       {/* Product tabs */}

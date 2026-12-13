@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CategorySlug, ProductArtInfo } from "@/lib/products";
+import type { ProductArtInfo } from "@/lib/products";
 import { productImages } from "@/lib/renders";
 
 // Gadget illustrations drawn in SVG, so the store looks finished before
@@ -48,6 +48,26 @@ const drawings = {
       <circle cx={178} cy={169} r={3.5} fill={C.light} /><circle cx={200} cy={169} r={3.5} fill={C.light} /><circle cx={222} cy={169} r={3.5} fill={C.signal} />
     </g>
   ),
+  soundbar: (
+    <g>
+      <rect x={62} y={112} width={276} height={166} rx={12} fill={C.dark} /><rect x={72} y={122} width={256} height={146} rx={6} fill={C.edge} />
+      <path d="M200 278v30" stroke={C.dark} strokeWidth={16} />
+      <rect x={28} y={330} width={344} height={62} rx={26} fill={C.body} />
+      {Array.from({ length: 17 }, (_, c) => [350, 361, 372].map((y) => <circle key={`${c}-${y}`} cx={64 + c * 15} cy={y} r={3} fill={C.edge} />))}
+      <circle cx={340} cy={361} r={7} fill={C.signal} />
+    </g>
+  ),
+  mic: (
+    <g>
+      <path d="M128 206v34a72 72 0 00144 0v-34" fill="none" stroke={C.mid} strokeWidth={12} strokeLinecap="round" />
+      <path d="M200 312v84" stroke={C.mid} strokeWidth={14} />
+      <rect x={124} y={388} width={152} height={26} rx={13} fill={C.body} />
+      <rect x={148} y={82} width={104} height={206} rx={52} fill={C.body} />
+      {[122, 144, 166].map((y) => <path key={y} d={`M170 ${y}h60`} stroke={C.edge} strokeWidth={9} strokeLinecap="round" />)}
+      <path d="M148 196h104" stroke={C.signal} strokeWidth={10} />
+      <circle cx={200} cy={240} r={10} fill={C.light} />
+    </g>
+  ),
   watch: (
     <g>
       <path d="M150 168l14-100h72l14 100M150 332l14 100h72l14-100" fill={C.signal} />
@@ -75,9 +95,19 @@ const drawings = {
       <rect x={150} y={92} width={14} height={62} rx={7} fill={C.mid} /><rect x={236} y={92} width={14} height={62} rx={7} fill={C.mid} />
       <rect x={100} y={142} width={200} height={244} rx={34} fill={C.light} />
       <path d="M100 206h200" stroke={C.grey} strokeWidth={3} />
-      <text x={200} y={186} textAnchor="middle" fontSize={26} fontWeight={650} fill={C.body}>65W</text>
+      <path d="M204 154l-18 25h13l-5 19 20-27h-13z" fill={C.signal} />
       <rect x={160} y={236} width={80} height={24} rx={12} fill={C.body} /><rect x={160} y={280} width={80} height={24} rx={12} fill={C.body} />
       <rect x={160} y={324} width={80} height={30} rx={5} fill={C.body} /><rect x={170} y={332} width={60} height={9} fill={C.signal} />
+    </g>
+  ),
+  carcharger: (
+    <g>
+      <rect x={180} y={358} width={40} height={40} rx={10} fill={C.mid} />
+      <path d="M152 214h96l-14 152h-68z" fill={C.body} />
+      <rect x={140} y={268} width={18} height={44} rx={8} fill={C.mid} /><rect x={242} y={268} width={18} height={44} rx={8} fill={C.mid} />
+      <rect x={124} y={112} width={152} height={112} rx={30} fill={C.light} />
+      <rect x={150} y={142} width={100} height={20} rx={10} fill={C.body} />
+      <rect x={150} y={176} width={100} height={26} rx={5} fill={C.body} /><rect x={160} y={183} width={80} height={8} fill={C.signal} />
     </g>
   ),
   powerbank: (
@@ -147,20 +177,23 @@ type Drawing = keyof typeof drawings;
 
 // Matched against the product's slug, so new products get a sensible drawing too.
 const matches: [RegExp, Drawing][] = [
+  [/(^|-)(mic|mics|microphone)(-|$)/, "mic"],
   [/earbud|buds|earphone/, "earbuds"],
   [/headphone|headset/, "headphones"],
-  [/speaker|soundbar/, "speaker"],
+  [/soundbar/, "soundbar"],
+  [/speaker/, "speaker"],
   [/watch/, "watch"],
   [/band|tracker/, "band"],
   [/power-?bank/, "powerbank"],
   [/stand|dock|wireless-charg/, "stand"],
+  [/car-charger/, "carcharger"],
   [/charger|adapter/, "charger"],
   [/lamp|light|bulb/, "lamp"],
   [/plug|socket/, "plug"],
   [/keyboard/, "keyboard"],
   [/hub/, "hub"],
 ];
-const byCategory: Record<CategorySlug, Drawing> = { audio: "headphones", wearables: "watch", charging: "charger", "smart-home": "plug", desk: "keyboard" };
+const byCategory: Record<string, Drawing | undefined> = { earbuds: "earbuds", headsets: "headphones", mics: "mic", speakers: "speaker", chargers: "charger", watches: "watch" };
 
 export function ProductArt({
   product,

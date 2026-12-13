@@ -1,9 +1,9 @@
 // Brand-wide settings. Change these in one place.
 export const site = {
-  name: "Recimukk",
-  tagline: "Everyday gadgets, plainly explained",
+  name: "RECYMUKK",
+  tagline: "Gadgets, mobile repairs and scrap phone buying",
   description:
-    "Audio, wearables, charging, smart home and desk gear, with the specs that matter up front.",
+    "Earbuds, headsets, mics, speakers, chargers and watches. We also repair mobiles and buy scrap ones.",
   currency: "INR",
   locale: "en-IN",
   freeShippingThreshold: 999,
@@ -13,6 +13,8 @@ export const site = {
   // Leave blank to hide the link until you have an address to show.
   instagram: "",
   email: "",
+  // Country code then number, digits only. Repairs and scrap mobile enquiries open a chat here.
+  whatsapp: "917907444987",
 };
 
 const formatter = new Intl.NumberFormat(site.locale, {

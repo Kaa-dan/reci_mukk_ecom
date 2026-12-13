@@ -1,11 +1,11 @@
-# Recimukk
+# RECYMUKK
 
-Gadget shop: custom storefront + admin for Recimukk. One Next.js 16 app (App Router, Cache Components),
+Gadget shop: custom storefront + admin for RECYMUKK. One Next.js 16 app (App Router, Cache Components),
 MongoDB, Razorpay. No hosted commerce platform.
 
 ```
-recimukk.com             storefront, checkout, /api/razorpay/webhook
-admin.recimukk.com/admin admin panel (orders, products), login required
+<shop domain>            storefront, checkout, /api/razorpay/webhook
+<admin domain>/admin     admin panel (orders, products), login required
 ```
 
 ## Run locally
@@ -14,7 +14,7 @@ admin.recimukk.com/admin admin panel (orders, products), login required
 docker compose up -d                 # MongoDB on :27017
 cp .env.example .env.local           # fill in ADMIN_SESSION_SECRET (openssl rand -base64 48)
 npm install
-npm run db:seed                      # indexes + 12 sample products (25 stock each)
+npm run db:seed                      # indexes + 20 sample products (25 stock each)
 npm run admin:create -- you@example.com 'a-long-password'
 npm run dev
 ```
@@ -31,11 +31,18 @@ npm run dev
 | Host routing + admin gate | `src/proxy.ts` (main host: `/admin/*` → 404; admin host: only `/admin/*`, session required) |
 | Admin auth | `src/lib/server/auth.ts`, `src/lib/session-token.ts` (HS256 JWT cookie, host-only), `src/lib/password.ts` (scrypt). 5 failed logins → 15 min lock. Every admin page and Server Action calls `requireAdmin()`; the proxy is not the only check. |
 | Catalogue | `src/lib/server/catalog.ts`: `"use cache"` + `cacheTag("products")`, 1h life. Admin saves call `updateTag`, so the store updates immediately. |
+| Categories | Managed in the admin (Categories). `defaultCategories` in `src/lib/products.ts` is used until the admin page is first opened, which saves them to the `categories` collection. |
 | Checkout | `src/app/(shop)/checkout/actions.ts`: zod validation, server-side re-pricing from DB, stock check, Razorpay order creation, signature verification |
 | Orders | `src/lib/server/orders.ts`: `markPaid` is idempotent; stock is decremented once per order (`stockCommitted` claim) and never below 0; cancelling in admin restocks |
 | Razorpay webhook | `src/app/api/razorpay/webhook/route.ts`: HMAC-verified, handles `payment.captured` / `order.paid`. The source of truth if the customer closes the tab. |
-| Brand settings | `src/lib/site.ts` (currency, shipping fee, free-shipping threshold, COD on/off and fee) |
-| Collections | `products`, `orders`, `admins`, `counters` (order numbers RM1001…). Indexes are created by `npm run db:seed`. |
+| Brand settings | `src/lib/site.ts` (currency, shipping fee, free-shipping threshold, COD on/off and fee, WhatsApp number) |
+| Repairs and scrap mobiles | `/mobile-service` and `/sell-scrap-mobile` open a WhatsApp chat (`src/lib/whatsapp.ts`); nothing is stored. Repairs and sample prices: `src/lib/services.ts` |
+| Collections | `products`, `categories`, `orders`, `admins`, `counters` (order numbers RM1001…). Indexes are created by `npm run db:seed`. |
+
+## Catalogue migration
+
+`npm run db:migrate-catalogue` previews moving the original sample products to the current categories and hiding
+the ones no longer sold; add `-- --apply` to write. Run `npm run db:seed` after it. The database is still named `recimukk`.
 
 ## Razorpay setup
 
@@ -49,8 +56,8 @@ Until keys are set, checkout offers cash on delivery only.
 
 - Hosted on Netlify (`netlify.toml`); pushing is separate from deploying: `netlify deploy --build --prod`.
 - With one address (no custom domain), set `ADMIN_HOST` to the host of `SITE_URL`; the admin is then at `<SITE_URL>/admin`.
-- With a domain, point `recimukk.com` and `admin.recimukk.com` at the same deployment.
-- Env: `ADMIN_HOST=admin.recimukk.com`, `SITE_URL=https://recimukk.com`, plus the Mongo/Razorpay/session vars.
+- With a domain, point the shop domain and an `admin.` subdomain at the same deployment.
+- Env: `ADMIN_HOST=admin.<domain>`, `SITE_URL=https://<domain>`, plus the Mongo/Razorpay/session vars.
 - MongoDB Atlas works as-is. Use a replica set (Atlas default) if you later add multi-document transactions.
 
 ## Not built yet

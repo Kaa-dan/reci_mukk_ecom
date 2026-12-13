@@ -5,7 +5,7 @@ import { formatPrice, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Help & FAQ",
-  description: "Shipping, payment, returns and compatibility questions, answered.",
+  description: "Shipping, payment, returns, repairs and scrap mobile questions, answered.",
 };
 
 // Check these answers against how you actually run the shop.
@@ -15,6 +15,8 @@ const faqs = [
   ["Can I return something?", "Yes, within 7 days of delivery, as long as it's unused and in its original box with all accessories."],
   ["How do I know it works with my phone or laptop?", "Look under Specs on the product page. Connection type, ports and supported systems are listed there."],
   ["Is it safe to use any charger?", "Use one that meets the wattage listed under Specs. A USB-C charger with a higher rating is fine: the device only draws what it needs."],
+  ["How do I book a mobile repair?", "Open Mobile service, enter your phone model and the problem, and send the WhatsApp message. We'll confirm the price with you before any work starts."],
+  ["Can I sell a phone that doesn't work?", "Yes. Open Sell scrap mobile and send us the model, its condition and a few photos on WhatsApp. Erase your data and sign out of your accounts first if the phone still turns on."],
 ];
 
 const tips = [

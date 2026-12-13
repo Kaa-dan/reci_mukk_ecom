@@ -6,9 +6,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { categorySlugs, type CategorySlug } from "@/lib/products";
 import { assertAdminHost, requireAdmin } from "@/lib/server/auth";
-import { PRODUCTS_TAG } from "@/lib/server/catalog";
+import { CATEGORIES_TAG, getAdminCategories, PRODUCTS_TAG } from "@/lib/server/catalog";
 import { CONTENT_TAG } from "@/lib/server/content";
 import { normalizeCode } from "@/lib/server/coupons";
 import { collections, type OrderStatus, type ProductDoc, type StockReason } from "@/lib/server/db";
@@ -107,7 +106,7 @@ const productSchema = z.object({
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug can only use lowercase letters, numbers and dashes."),
-  category: z.enum(categorySlugs as [CategorySlug, ...CategorySlug[]]),
+  category: z.string().min(1, "Choose a category."),
   price: z.coerce.number().int("Selling price must be a whole number of rupees.").positive("Selling price must be greater than 0."),
   compareAtPrice: optionalInt(1),
   costPrice: optionalMoney,
@@ -171,6 +170,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
   const { optionName, variants, trackVariants, compareAtPrice, costPrice, sku, supplier, weightGrams, images, ...rest } = parsed.data;
+  if (!(await getAdminCategories()).some((c) => c.slug === rest.category)) return { error: "Choose a category." };
   if (compareAtPrice && compareAtPrice <= rest.price) {
     return { error: "MRP / compare-at price must be higher than the selling price (or left empty)." };
   }
@@ -261,6 +261,88 @@ export async function deleteProduct(formData: FormData) {
     updateTag(PRODUCTS_TAG);
   }
   redirect("/admin/products");
+}
+
+// ---- Categories ------------------------------------------------------------
+
+const categorySchema = z.object({
+  name: z.string().trim().min(2, "Name is required.").max(40),
+  blurb: z.string().trim().min(2, "Short description is required.").max(100),
+  image: z.union([z.literal(""), imageUrl]),
+  active: z.boolean(),
+});
+
+const LAST_VISIBLE = "At least one category has to stay visible on the shop.";
+
+export async function saveCategory(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = categorySchema.safeParse({
+    name: formData.get("name") ?? "",
+    blurb: formData.get("blurb") ?? "",
+    image: String(formData.getAll("image")[0] ?? ""),
+    active: formData.get("active") === "on",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
+  const { image, ...fields } = parsed.data;
+  const list = await getAdminCategories();
+  const { categories } = await collections();
+
+  const isEdit = !!formData.get("id");
+  const _id = idOf(formData);
+  if (isEdit && !list.some((c) => _id && c._id.equals(_id))) return { error: "Unknown category." };
+  const others = list.filter((c) => !_id || !c._id.equals(_id));
+  if (others.some((c) => c.name.toLowerCase() === fields.name.toLowerCase())) return { error: `There is already a category called "${fields.name}".` };
+  if (!fields.active && !others.some((c) => c.active)) return { error: LAST_VISIBLE };
+
+  if (isEdit && _id) {
+    await categories.updateOne({ _id }, { $set: { ...fields, ...(image ? { image } : {}), updatedAt: new Date() }, ...(image ? {} : { $unset: { image: "" as const } }) });
+  } else {
+    const slug = slugify(String(formData.get("slug") ?? "").trim() || fields.name);
+    if (!slug) return { error: "Enter a web address using letters or numbers." };
+    if (list.some((c) => c.slug === slug)) return { error: `Another category already uses the web address "${slug}".` };
+    const position = Math.max(0, ...list.map((c) => c.position)) + 1;
+    await categories.insertOne({ ...fields, slug, image: image || undefined, position, _id: new ObjectId(), createdAt: new Date(), updatedAt: new Date() });
+  }
+  updateTag(CATEGORIES_TAG);
+  redirect("/admin/categories");
+}
+
+/** Swaps a category with its neighbour, to change the order on the shop. */
+export async function moveCategory(formData: FormData) {
+  await requireAdmin();
+  const _id = idOf(formData);
+  const dir = formData.get("dir") === "up" ? -1 : 1;
+  if (!_id) return;
+  const list = await getAdminCategories();
+  const i = list.findIndex((c) => c._id.equals(_id));
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  const { categories } = await collections();
+  await Promise.all(list.map((c, n) => categories.updateOne({ _id: c._id }, { $set: { position: n + 1 } })));
+  updateTag(CATEGORIES_TAG);
+}
+
+/** Deletes a category, first moving any products in it to the one chosen. */
+export async function deleteCategory(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const _id = idOf(formData);
+  const list = await getAdminCategories();
+  const category = list.find((c) => _id && c._id.equals(_id));
+  if (!category) return { error: "Unknown category." };
+  const others = list.filter((c) => c !== category);
+  if (!others.some((c) => c.active)) return { error: LAST_VISIBLE };
+
+  const { categories, products } = await collections();
+  const moveTo = String(formData.get("moveTo") ?? "");
+  if (await products.countDocuments({ category: category.slug }, { limit: 1 })) {
+    if (!others.some((c) => c.slug === moveTo)) return { error: "Choose where its products should go." };
+    await products.updateMany({ category: category.slug }, { $set: { category: moveTo, updatedAt: new Date() } });
+    updateTag(PRODUCTS_TAG);
+  }
+  await categories.deleteOne({ _id: category._id });
+  updateTag(CATEGORIES_TAG);
+  redirect("/admin/categories");
 }
 
 // ---- Inventory -------------------------------------------------------------

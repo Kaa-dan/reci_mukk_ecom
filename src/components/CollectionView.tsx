@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { categories, connections, type CategorySlug, type Product } from "@/lib/products";
+import { connections, type Category, type CategorySlug, type Product } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { Icon } from "./Icon";
 import { ProductGrid } from "./ProductCard";
@@ -60,16 +60,18 @@ function apply(products: Product[], s: State) {
 }
 
 /** Collection page body that reads its filters from the URL. */
-export function CollectionFromUrl(props: { products: Product[]; active?: CategorySlug }) {
+export function CollectionFromUrl(props: { products: Product[]; categories: Category[]; active?: CategorySlug }) {
   return <CollectionView {...props} search={useSearchParams()} />;
 }
 
 export function CollectionView({
   products,
+  categories,
   active,
   search = null,
 }: {
   products: Product[];
+  categories: Category[];
   active?: CategorySlug;
   search?: URLSearchParams | null;
 }) {

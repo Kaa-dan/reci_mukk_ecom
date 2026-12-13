@@ -23,7 +23,10 @@ type IconName =
   | "lock"
   | "star"
   | "list"
-  | "wallet";
+  | "wallet"
+  | "phone"
+  | "wrench"
+  | "chat";
 
 const paths: Record<IconName, React.ReactNode> = {
   shield: <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3zm-3 9l2 2 4-4" />,
@@ -50,6 +53,9 @@ const paths: Record<IconName, React.ReactNode> = {
   lock: <path d="M6 11h12v9H6v-9zm2 0V8a4 4 0 018 0v3" />,
   list: <path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11" />,
   wallet: <path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H5a1 1 0 01-1-1V7zm0 0l11-3v3m1 7h.01" />,
+  phone: <path d="M8 3h8a1.5 1.5 0 011.5 1.5v15A1.5 1.5 0 0116 21H8a1.5 1.5 0 01-1.5-1.5v-15A1.5 1.5 0 018 3zm3 15h2" />,
+  wrench: <path d="M14.5 6.5a4 4 0 015-1.5l-2.7 2.7 1.5 1.5L21 6.5a4.5 4.5 0 01-6 5.5l-7.5 7.5a2 2 0 01-3-3L12 9a4.5 4.5 0 012.5-2.5z" />,
+  chat: <path d="M4 20l1.3-4A8 8 0 118 18.8L4 20zm5-8h.01M12 12h.01M15 12h.01" />,
   star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" />,
 };
 

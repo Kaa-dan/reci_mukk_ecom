@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { categories } from "@/lib/products";
 import { formatPrice, site } from "@/lib/site";
-import { getProducts } from "@/lib/server/catalog";
+import { getCategories, getProducts } from "@/lib/server/catalog";
 import { getStorefrontContent } from "@/lib/server/content";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { CartButton } from "./CartButton";
@@ -10,9 +9,9 @@ import { MobileMenu } from "./MobileMenu";
 import { ProductArt } from "./ProductArt";
 import { SearchButton, type SearchItem } from "./Search";
 
-export const navLinks = [
-  { href: "/shop", label: "Shop all" },
-  ...categories.map((c) => ({ href: `/collections/${c.slug}`, label: c.name })),
+export const serviceLinks = [
+  { href: "/mobile-service", label: "Mobile service" },
+  { href: "/sell-scrap-mobile", label: "Sell scrap mobile" },
 ];
 
 export const edits = [
@@ -30,13 +29,14 @@ export function Logo({ className = "" }: { className?: string }) {
 }
 
 export async function Header() {
-  const [products, { announcements }] = await Promise.all([getProducts(), getStorefrontContent()]);
+  const [products, categories, { announcements }] = await Promise.all([getProducts(), getCategories(), getStorefrontContent()]);
+  const navLinks = [{ href: "/shop", label: "Shop all" }, ...categories.map((c) => ({ href: `/collections/${c.slug}`, label: c.name }))];
   const featured = products.filter((p) => p.bestseller).slice(0, 2);
   const searchIndex: SearchItem[] = products.map((p) => ({
     slug: p.slug,
     name: p.name,
     price: p.price,
-    category: p.category,
+    category: categories.find((c) => c.slug === p.category)?.name ?? p.category,
     connectivity: p.connectivity,
     art: { slug: p.slug, name: p.name, category: p.category, connectivity: p.connectivity, tint: p.tint, image: p.image },
   }));
@@ -51,10 +51,10 @@ export async function Header() {
           {/* Left: menu on mobile, main nav on desktop */}
           <div className="flex h-full items-center">
             <div className="-ml-2 lg:hidden">
-              <MobileMenu links={navLinks} edits={edits} />
+              <MobileMenu links={navLinks} edits={edits} services={serviceLinks} />
             </div>
             <nav aria-label="Main" className="hidden h-full lg:block">
-              <ul className="flex h-full items-center gap-8">
+              <ul className="flex h-full items-center gap-5 xl:gap-8">
                 <li className="group/mega flex h-full items-center">
                   <Link href="/shop" className={navItem}>Shop</Link>
                   {/* Mega menu: opens on hover or keyboard focus */}
@@ -102,9 +102,11 @@ export async function Header() {
                     </div>
                   </div>
                 </li>
-                <li><Link href="/shop?edit=new" className={navItem}>New in</Link></li>
+                <li className="hidden xl:block"><Link href="/shop?edit=new" className={navItem}>New in</Link></li>
                 <li><Link href="/shop?edit=bestsellers" className={navItem}>Bestsellers</Link></li>
-                <li><Link href="/shop?edit=budget" className={navItem}>Under ₹2,000</Link></li>
+                {serviceLinks.map((s) => (
+                  <li key={s.href}><Link href={s.href} className={`${navItem} whitespace-nowrap`}>{s.label}</Link></li>
+                ))}
               </ul>
             </nav>
           </div>
@@ -115,7 +117,7 @@ export async function Header() {
           <div className="-mr-2 flex items-center justify-end sm:mr-0 sm:gap-2">
             <Link href="/help" className={`${navItem} mr-5 hidden xl:inline`}>Help</Link>
             <Link href="/about" className={`${navItem} mr-5 hidden xl:inline`}>About</Link>
-            <SearchButton items={searchIndex} />
+            <SearchButton items={searchIndex} categories={categories} />
             <CartButton />
           </div>
         </div>

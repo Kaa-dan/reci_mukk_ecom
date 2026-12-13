@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { adminHost, SESSION_COOKIE, sharedHost, verifySession } from "@/lib/session-token";
 
 // Host-based routing:
-//   recimukk.com/...             -> storefront; /admin/* returns 404
-//   admin.recimukk.com/admin/... -> admin panel, login required; nothing else is served there
+//   <shop host>/...        -> storefront; /admin/* returns 404
+//   <admin host>/admin/... -> admin panel, login required; nothing else is served there
 // If ADMIN_HOST is the same host as SITE_URL, both are served there and /admin still needs a login.
 // URLs keep the /admin prefix on purpose: Server Action redirects are rendered
 // without passing through this proxy, so a rewrite here would break them.

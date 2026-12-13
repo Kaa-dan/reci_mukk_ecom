@@ -3,20 +3,22 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveProduct } from "@/app/admin/actions";
-import { categories, connections, DEFAULT_LOW_STOCK, type AdminProduct } from "@/lib/products";
+import { connections, DEFAULT_LOW_STOCK, type AdminProduct } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { ImageUploader } from "./ImageUploader";
 import { Card, FormStatus, hintCls, inputCls, labelCls, pct } from "./ui";
 import { keepFormSubmit } from "./useKeepForm";
 
 const colour = { name: "Colour", values: ["Graphite", "Cloud"] };
-const presets: Record<string, { name: string; values: string[] }> = { audio: colour, wearables: colour };
+const presets: Record<string, { name: string; values: string[] }> = { earbuds: colour, headsets: colour, watches: colour };
 
-export function ProductForm({ product }: { product?: AdminProduct }) {
+export type CategoryChoice = { slug: string; name: string; active: boolean };
+
+export function ProductForm({ product, categories }: { product?: AdminProduct; categories: CategoryChoice[] }) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
   const p = product;
 
-  const [category, setCategory] = useState<string>(p?.category ?? "audio");
+  const [category, setCategory] = useState<string>(p ? (categories.find((c) => c.slug === p.category)?.slug ?? "") : (categories[0]?.slug ?? ""));
   const [cost, setCost] = useState(p?.costPrice?.toString() ?? "");
   const [price, setPrice] = useState(p?.price?.toString() ?? "");
   const [mrp, setMrp] = useState(p?.compareAtPrice?.toString() ?? "");
@@ -60,8 +62,9 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
           <label className={labelCls}>Name<input name="name" required defaultValue={p?.name} className={inputCls} /></label>
           <label className={labelCls}>
             Category
-            <select name="category" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
-              {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            <select name="category" required value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
+              {!category && <option value="" disabled>Choose a category</option>}
+              {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}{c.active ? "" : " (hidden)"}</option>)}
             </select>
           </label>
           <label className={`${labelCls} sm:col-span-2`}>
@@ -75,7 +78,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
           </label>
           <label className={labelCls}>
             URL slug<input name="slug" defaultValue={p?.slug} placeholder="made from the name" className={inputCls} />
-            <span className={hintCls}>recimukk.com/products/<b>slug</b></span>
+            <span className={hintCls}>/products/<b>slug</b></span>
           </label>
         </div>
       </Card>

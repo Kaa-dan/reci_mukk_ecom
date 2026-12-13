@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { assertAdminHost } from "@/lib/server/auth";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s | Recimukk Admin" },
+  title: { default: "Admin", template: "%s | RECYMUKK Admin" },
   robots: { index: false, follow: false },
 };
 

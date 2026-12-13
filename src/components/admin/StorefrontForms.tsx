@@ -67,7 +67,7 @@ export function BannerForm({ banner }: { banner?: BannerFormValues }) {
           <label className={labelCls}>
             Button link
             <input name="ctaHref" defaultValue={b?.ctaHref} placeholder="/shop?edit=gifts" className={inputCls} />
-            <span className={hintCls}>A page on the shop, like /collections/audio, or a full https:// link.</span>
+            <span className={hintCls}>A page on the shop, like /collections/earbuds, or a full https:// link.</span>
           </label>
           <label className={labelCls}>
             Text colour

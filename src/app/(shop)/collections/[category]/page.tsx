@@ -2,26 +2,27 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionFromUrl, CollectionView } from "@/components/CollectionView";
-import { categories, getCategory } from "@/lib/products";
-import { getProductsByCategory } from "@/lib/server/catalog";
+import { getCategories, getCategory, getProductsByCategory } from "@/lib/server/catalog";
+import { site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return categories.map((c) => ({ category: c.slug }));
+// Categories added later in the admin render on first request.
+export async function generateStaticParams() {
+  return (await getCategories()).map((c) => ({ category: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/collections/[category]">): Promise<Metadata> {
-  const category = getCategory((await params).category);
+  const category = await getCategory((await params).category);
   if (!category) return {};
   return {
     title: category.name,
-    description: `${category.blurb} from Recimukk.`,
+    description: `${category.blurb} from ${site.name}.`,
   };
 }
 
 async function Collection({ params }: { params: PageProps<"/collections/[category]">["params"] }) {
-  const category = getCategory((await params).category);
+  const category = await getCategory((await params).category);
   if (!category) notFound();
-  const products = await getProductsByCategory(category.slug);
+  const [products, categories] = await Promise.all([getProductsByCategory(category.slug), getCategories()]);
 
   return (
     <>
@@ -29,8 +30,8 @@ async function Collection({ params }: { params: PageProps<"/collections/[categor
         <h1 className="font-display text-[2.75rem] leading-none sm:text-7xl">{category.name}</h1>
         <p className="mt-4 max-w-md text-muted">{category.blurb}.</p>
       </header>
-      <Suspense fallback={<CollectionView products={products} active={category.slug} />}>
-        <CollectionFromUrl products={products} active={category.slug} />
+      <Suspense fallback={<CollectionView products={products} categories={categories} active={category.slug} />}>
+        <CollectionFromUrl products={products} categories={categories} active={category.slug} />
       </Suspense>
     </>
   );

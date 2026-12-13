@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { categories, type ProductArtInfo } from "@/lib/products";
+import type { Category, ProductArtInfo } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { Icon } from "./Icon";
 import { ProductArt } from "./ProductArt";
@@ -17,10 +17,10 @@ export type SearchItem = {
   art: ProductArtInfo;
 };
 
-const suggestions = ["Earbuds", "Watch", "Charger", "USB-C", "Keyboard", "Wi-Fi"];
+const suggestions = ["Noise", "Power bank", "Soundbar", "USB-C", "Gaming"];
 
 /** Search icon that opens a full-width instant search over the catalogue. */
-export function SearchButton({ items }: { items: SearchItem[] }) {
+export function SearchButton({ items, categories }: { items: SearchItem[]; categories: Category[] }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -68,7 +68,7 @@ export function SearchButton({ items }: { items: SearchItem[] }) {
                   type="search"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search earbuds, chargers, USB-C…"
+                  placeholder="Search earbuds, mics, chargers…"
                   enterKeyHint="search"
                   className="min-w-0 flex-1 bg-transparent font-display text-2xl outline-none placeholder:text-muted/70 sm:text-4xl"
                   autoComplete="off"
@@ -113,7 +113,7 @@ export function SearchButton({ items }: { items: SearchItem[] }) {
                 </ul>
               ) : (
                 <p className="mt-6 text-muted">
-                  Nothing matches “{q}”. Try a connectivity or a category, or{" "}
+                  Nothing matches “{q}”. Try a connection or a category, or{" "}
                   <Link href="/shop" onClick={close} className="underline underline-offset-4">browse everything</Link>.
                 </p>
               )}

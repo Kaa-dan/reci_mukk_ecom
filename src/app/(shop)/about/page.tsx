@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 
 // Replace this copy with your own story.
 export default async function AboutPage() {
-  const product = (await getProducts()).find((p) => p.category === "desk");
+  const products = await getProducts();
+  const product = products.find((p) => p.category === "headsets") ?? products[0];
   return (
     <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-6 sm:px-8 sm:pt-12">
       <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-20">
@@ -21,8 +22,9 @@ export default async function AboutPage() {
         <div className="max-w-xl">
           <h1 className="font-display text-[2.6rem] leading-[1.02] sm:text-6xl">Gadgets you&apos;ll use every day</h1>
           <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
-            <p>{site.name} is a gadget shop for the things you reach for daily: what you listen on, charge with, wear and type on.</p>
+            <p>{site.name} is a gadget shop for the things you reach for daily: what you listen on, talk into, charge with and wear.</p>
             <p>Most gadget pages bury the useful part. Ours start with it. You see the battery life, the ports and what it works with, then decide.</p>
+            <p>We also <Link href="/mobile-service" className="text-ink underline underline-offset-4">repair mobiles</Link> and <Link href="/sell-scrap-mobile" className="text-ink underline underline-offset-4">buy scrap ones</Link>, working or not.</p>
           </div>
           <Link href="/shop" className="btn btn-dark mt-8 max-sm:w-full">Shop all gadgets</Link>
         </div>

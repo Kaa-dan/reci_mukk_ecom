@@ -1,5 +1,5 @@
 {
-  "name": "recimukk",
+  "name": "recymukk",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "node --env-file=.env.local scripts/seed.mts",
+    "db:migrate-catalogue": "node --env-file=.env.local scripts/migrate-catalogue.mts",
     "admin:create": "node --env-file=.env.local scripts/create-admin.mts"
   },
   "dependencies": {
