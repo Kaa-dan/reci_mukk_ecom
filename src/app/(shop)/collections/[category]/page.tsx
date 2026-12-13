@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionFromUrl, CollectionView } from "@/components/CollectionView";
-import { getCategories, getCategory, getProductsByCategory } from "@/lib/server/catalog";
+import { getProductsByCategory } from "@/lib/server/catalog";
+import { getCategories, getCategory, getCategoryLinks } from "@/lib/server/categories";
 import { site } from "@/lib/site";
 
-// Categories added later in the admin render on first request.
+// Categories added later in the admin render on first request. Cache Components
+// needs at least one entry.
 export async function generateStaticParams() {
-  return (await getCategories()).map((c) => ({ category: c.slug }));
+  const categories = await getCategories();
+  return categories.length ? categories.map((c) => ({ category: c.slug })) : [{ category: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/collections/[category]">): Promise<Metadata> {
@@ -15,21 +18,21 @@ export async function generateMetadata({ params }: PageProps<"/collections/[cate
   if (!category) return {};
   return {
     title: category.name,
-    description: `${category.blurb} from ${site.name}.`,
+    description: `${category.blurb ? category.blurb.replace(/\.$/, "") : category.name} from ${site.name}.`,
   };
 }
 
 async function Collection({ params }: { params: PageProps<"/collections/[category]">["params"] }) {
   const category = await getCategory((await params).category);
   if (!category) notFound();
-  const [products, categories] = await Promise.all([getProductsByCategory(category.slug), getCategories()]);
+  const [products, categories] = await Promise.all([getProductsByCategory(category.slug), getCategoryLinks()]);
 
   return (
     <>
       <header className="fade-up mb-8 text-center sm:mb-10">
         <p className="eyebrow">Collection</p>
         <h1 className="mt-3 font-serif text-[2.75rem] font-normal leading-none sm:text-7xl">{category.name}</h1>
-        <p className="mx-auto mt-4 max-w-md text-muted">{category.blurb}.</p>
+        {category.blurb && <p className="mx-auto mt-4 max-w-md text-muted">{category.blurb}</p>}
       </header>
       <Suspense fallback={<CollectionView products={products} categories={categories} active={category.slug} />}>
         <CollectionFromUrl products={products} categories={categories} active={category.slug} />

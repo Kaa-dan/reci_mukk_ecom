@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { site } from "@/lib/site";
+import { helloMessage, whatsappLink } from "@/lib/whatsapp";
 import { Icon } from "./Icon";
 
 type L = { href: string; label: string };
@@ -67,6 +68,7 @@ export function MobileMenu({ links, edits, services }: { links: L[]; edits: L[];
               <ul className="mt-2 text-sm">
                 <li><Link href="/help" onClick={close} className="block py-2">Help &amp; FAQ</Link></li>
                 <li><Link href="/about" onClick={close} className="block py-2">About</Link></li>
+                <li><a href={whatsappLink(helloMessage)} className="block py-2" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></li>
                 {site.email && <li><a href={`mailto:${site.email}`} className="block py-2">Contact us</a></li>}
               </ul>
             </div>

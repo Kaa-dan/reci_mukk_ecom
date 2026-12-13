@@ -8,7 +8,11 @@ export const site = {
   locale: "en-IN",
   freeShippingThreshold: 999,
   shippingFee: 79,
-  codEnabled: true,
+  // How customers pay. "Manual" saves the order as awaiting payment; you then
+  // call or message the customer to collect it (Google Pay) and mark it paid.
+  manualPaymentEnabled: true,
+  razorpayEnabled: false, // also needs the RAZORPAY_* keys
+  codEnabled: false,
   codFee: 49, // extra charge for cash on delivery; set 0 to waive
   // Leave blank to hide the link until you have an address to show.
   instagram: "",
@@ -31,7 +35,7 @@ export function formatPrice(amount: number) {
 export const promises = [
   { title: "Specs up front", text: "Battery, ports and compatibility are listed on every product, before the marketing.", icon: "list" },
   { title: "Free shipping", text: `Free on orders over ${formatPrice(site.freeShippingThreshold)}. Below that it's ${formatPrice(site.shippingFee)}.`, icon: "truck" },
-  { title: "Cash on delivery", text: "Pay when it reaches your door.", icon: "wallet" },
+  { title: "Order now, pay after", text: "We call or message you to take payment by Google Pay.", icon: "wallet" },
   { title: "7-day returns", text: "Not right for you? Send it back unused in its original box within 7 days.", icon: "return" },
 ] as const;
 

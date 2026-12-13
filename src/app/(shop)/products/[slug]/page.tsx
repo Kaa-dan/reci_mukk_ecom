@@ -11,7 +11,8 @@ import { ProductRow } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { productImages } from "@/lib/renders";
 import { toArtInfo } from "@/lib/products";
-import { getCategory, getProduct, getProducts, getRelated } from "@/lib/server/catalog";
+import { getProduct, getProducts, getRelated } from "@/lib/server/catalog";
+import { getCategory } from "@/lib/server/categories";
 import { formatPrice, site } from "@/lib/site";
 
 // Prerender every product at build time. Products added later in the admin
@@ -132,7 +133,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
 
           <ul className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center text-[0.6rem] uppercase tracking-[0.12em] sm:text-[0.65rem] sm:tracking-[0.14em]">
             {[
-              ["wallet", "Cash on delivery"],
+              ["list", "Specs listed"],
               ["return", "7-day returns"],
               ["truck", "Free over ₹999"],
             ].map(([icon, label]) => (
@@ -151,7 +152,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
             </Accordion>
             <Accordion title="Shipping & returns">
               Free shipping on orders over {formatPrice(site.freeShippingThreshold)}, otherwise {formatPrice(site.shippingFee)}.
-              Dispatched within 1–2 business days. Cash on delivery available. Easy 7-day returns on
+              Dispatched within 1–2 business days. Easy 7-day returns on
               unused products in their original box.
             </Accordion>
           </div>

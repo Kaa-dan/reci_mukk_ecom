@@ -31,7 +31,7 @@ npm run dev
 | Host routing + admin gate | `src/proxy.ts` (main host: `/admin/*` → 404; admin host: only `/admin/*`, session required) |
 | Admin auth | `src/lib/server/auth.ts`, `src/lib/session-token.ts` (HS256 JWT cookie, host-only), `src/lib/password.ts` (scrypt). 5 failed logins → 15 min lock. Every admin page and Server Action calls `requireAdmin()`; the proxy is not the only check. |
 | Catalogue | `src/lib/server/catalog.ts`: `"use cache"` + `cacheTag("products")`, 1h life. Admin saves call `updateTag`, so the store updates immediately. |
-| Categories | Managed in the admin (Categories). `defaultCategories` in `src/lib/products.ts` is used until the admin page is first opened, which saves them to the `categories` collection. |
+| Categories | Managed in the admin (Categories). The shop lists visible ones that have products (`src/lib/server/categories.ts`). `defaultCategories` in `src/lib/products.ts` is used until the admin page is first opened, which saves them. |
 | Checkout | `src/app/(shop)/checkout/actions.ts`: zod validation, server-side re-pricing from DB, stock check, Razorpay order creation, signature verification |
 | Orders | `src/lib/server/orders.ts`: `markPaid` is idempotent; stock is decremented once per order (`stockCommitted` claim) and never below 0; cancelling in admin restocks |
 | Razorpay webhook | `src/app/api/razorpay/webhook/route.ts`: HMAC-verified, handles `payment.captured` / `order.paid`. The source of truth if the customer closes the tab. |
@@ -50,7 +50,7 @@ the ones no longer sold; add `-- --apply` to write. Run `npm run db:seed` after 
 2. Dashboard → Payment capture → **automatic** (orders are marked paid on `payment.captured`).
 3. Dashboard → Webhooks → `https://<domain>/api/razorpay/webhook`, events `payment.captured` and `order.paid`, secret → `RAZORPAY_WEBHOOK_SECRET`.
 
-Until keys are set, checkout offers cash on delivery only.
+Razorpay is currently switched off: set `razorpayEnabled: true` in `src/lib/site.ts` (and the keys above) to bring it back. Until then orders are saved as awaiting payment, stock is reserved, and you collect by Google Pay and mark them paid in the admin. The WhatsApp number and cash-on-delivery switch are in the same file.
 
 ## Deploy
 

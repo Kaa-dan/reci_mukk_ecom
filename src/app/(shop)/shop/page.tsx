@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CollectionFromUrl, CollectionView } from "@/components/CollectionView";
-import { getCategories, getProducts } from "@/lib/server/catalog";
+import { getProducts } from "@/lib/server/catalog";
+import { getCategoryLinks } from "@/lib/server/categories";
 
 export const metadata: Metadata = {
   title: "Shop all gadgets",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ShopPage() {
-  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+  const [products, categories] = await Promise.all([getProducts(), getCategoryLinks()]);
   return (
     <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-10 sm:px-8 sm:pt-20">
       <header className="fade-up mb-8 text-center sm:mb-10">

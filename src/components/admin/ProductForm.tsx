@@ -16,6 +16,7 @@ export type CategoryChoice = { slug: string; name: string; active: boolean };
 
 export function ProductForm({ product, categories }: { product?: AdminProduct; categories: CategoryChoice[] }) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
+  const [uploading, setUploading] = useState(false);
   const p = product;
 
   const [category, setCategory] = useState<string>(p ? (categories.find((c) => c.slug === p.category)?.slug ?? "") : (categories[0]?.slug ?? ""));
@@ -52,6 +53,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
       <Card title="Photos" description="The first photo is the main one on the shop. Drag in several angles: front, side, ports, in the box.">
         <ImageUploader
           name="images"
+          onBusyChange={setUploading}
           initial={p?.images ?? (p?.image ? [p.image] : [])}
           hint="JPG, PNG or WebP. Large photos are resized to 2000px automatically."
         />
@@ -66,6 +68,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
               {!category && <option value="" disabled>Choose a category</option>}
               {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}{c.active ? "" : " (hidden)"}</option>)}
             </select>
+            {!categories.length && <span className={hintCls}><Link href="/admin/categories/new" className="underline">Add a category</Link> first.</span>}
           </label>
           <label className={`${labelCls} sm:col-span-2`}>
             Short description<input name="short" required maxLength={140} defaultValue={p?.short} className={inputCls} />
@@ -78,7 +81,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
           </label>
           <label className={labelCls}>
             URL slug<input name="slug" defaultValue={p?.slug} placeholder="made from the name" className={inputCls} />
-            <span className={hintCls}>/products/<b>slug</b></span>
+            <span className={hintCls}>/products/<b>slug</b>. Leave empty to use the name; spaces become dashes.</span>
           </label>
         </div>
       </Card>
@@ -124,7 +127,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className={labelCls}>SKU<input name="sku" defaultValue={p?.sku} placeholder="JA-NK-001" className={inputCls} /></label>
           <label className={labelCls}>Supplier<input name="supplier" defaultValue={p?.supplier} className={inputCls} /></label>
-          <label className={labelCls}>Weight (g)<input name="weightGrams" type="number" inputMode="decimal" min={0} step="0.1" defaultValue={p?.weightGrams} className={inputCls} /></label>
+          <label className={labelCls}>Weight (g)<input name="weightGrams" type="number" inputMode="decimal" min={0} step="any" defaultValue={p?.weightGrams} className={inputCls} /></label>
           <label className={labelCls}>
             Low-stock alert at
             <input name="lowStockAt" type="number" inputMode="numeric" min={0} defaultValue={p?.lowStockAt ?? DEFAULT_LOW_STOCK} className={inputCls} />
@@ -223,8 +226,8 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
       </Card>
 
       <div className="pb-safe fixed inset-x-0 bottom-0 z-10 flex items-center gap-3 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-        <button type="submit" disabled={pending} className="btn btn-dark flex-1 disabled:opacity-60 sm:flex-none">
-          {pending ? "Saving…" : p ? "Save changes" : "Create product"}
+        <button type="submit" disabled={pending || uploading} className="btn btn-dark flex-1 disabled:opacity-60 sm:flex-none">
+          {uploading ? "Uploading photos…" : pending ? "Saving…" : p ? "Save changes" : "Create product"}
         </button>
         <Link href="/admin/products" className="btn btn-outline">Cancel</Link>
         <div className="hidden sm:block"><FormStatus state={state} /></div>

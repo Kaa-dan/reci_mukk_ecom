@@ -1,8 +1,8 @@
 import { site } from "./site";
 
-/** Opens a chat with the shop, with the message already typed. The customer still presses send. */
-export function whatsappLink(message: string) {
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+/** Opens a chat with the message already typed; the sender still presses send. Goes to the shop unless told otherwise. */
+export function whatsappLink(message: string, to: string = site.whatsapp) {
+  return `https://wa.me/${to}?text=${encodeURIComponent(message)}`;
 }
 
 export const helloMessage = `Hi ${site.name}, I have a question.`;

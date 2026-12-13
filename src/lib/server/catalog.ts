@@ -1,10 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { DEFAULT_LOW_STOCK, defaultCategories, type AdminProduct, type Category, type CategorySlug, type Product } from "@/lib/products";
-import { collections, type CategoryDoc, type ProductDoc } from "./db";
+import { DEFAULT_LOW_STOCK, type AdminProduct, type CategorySlug, type Product } from "@/lib/products";
+import { collections, type ProductDoc } from "./db";
 
 export const PRODUCTS_TAG = "products";
-export const CATEGORIES_TAG = "categories";
 
 /** Public fields only: this object is sent to the storefront and to browsers. */
 export function toProduct(doc: ProductDoc): Product {
@@ -57,36 +56,6 @@ export async function getProducts(): Promise<Product[]> {
   const { products } = await collections();
   const docs = await products.find({ active: { $ne: false } }).sort({ createdAt: 1, _id: 1 }).toArray();
   return docs.map(toProduct);
-}
-
-/** Categories showing on the shop, in admin order. Admin edits call updateTag(CATEGORIES_TAG). */
-export async function getCategories(): Promise<Category[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(CATEGORIES_TAG);
-  const { categories } = await collections();
-  const docs = await categories.find().sort({ position: 1, createdAt: 1 }).toArray();
-  if (!docs.length) return defaultCategories;
-  return docs.filter((c) => c.active).map((c) => ({ slug: c.slug, name: c.name, blurb: c.blurb, image: c.image || undefined }));
-}
-
-export async function getCategory(slug: string) {
-  return (await getCategories()).find((c) => c.slug === slug);
-}
-
-/** Every category, hidden ones too. Admin only. Saves the starting categories the first time. */
-export async function getAdminCategories(): Promise<CategoryDoc[]> {
-  const { categories } = await collections();
-  const read = () => categories.find().sort({ position: 1, createdAt: 1 }).toArray();
-  const docs = await read();
-  if (docs.length) return docs;
-  const now = new Date();
-  await categories.bulkWrite(
-    defaultCategories.map((c, i) => ({
-      updateOne: { filter: { slug: c.slug }, update: { $setOnInsert: { ...c, position: i + 1, active: true, createdAt: now, updatedAt: now } }, upsert: true },
-    })),
-  );
-  return read();
 }
 
 export async function getProduct(slug: string) {

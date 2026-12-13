@@ -3,7 +3,8 @@ import { Badge, PageTitle, pct, tableCls, theadCls } from "@/components/admin/ui
 import { ProductArt } from "@/components/ProductArt";
 import { toArtInfo } from "@/lib/products";
 import { requireAdmin } from "@/lib/server/auth";
-import { getAdminCategories, toAdminProduct } from "@/lib/server/catalog";
+import { toAdminProduct } from "@/lib/server/catalog";
+import { getAdminCategories } from "@/lib/server/categories";
 import { collections } from "@/lib/server/db";
 import { formatCost, formatPrice } from "@/lib/site";
 

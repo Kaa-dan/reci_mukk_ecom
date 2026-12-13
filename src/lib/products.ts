@@ -13,6 +13,9 @@ export const connections = [
 ] as const;
 export type Connectivity = (typeof connections)[number]["key"];
 
+/** What menus and filters need. */
+export type CategoryLink = { slug: CategorySlug; name: string };
+
 export type Category = {
   slug: CategorySlug;
   name: string;
@@ -79,7 +82,7 @@ export type ProductArtInfo = Pick<Product, "slug" | "name" | "category" | "conne
 export type SeedProduct = Omit<Product, "id" | "stock" | "active" | "variants" | "images">;
 
 // Starting categories. Once the admin has saved its own, those are used instead
-// (see getCategories in src/lib/server/catalog.ts).
+// (see src/lib/server/categories.ts).
 export const defaultCategories: Category[] = [
   { slug: "earbuds", name: "Earbuds", blurb: "AirPod-style wireless pairs with a charging case" },
   { slug: "headsets", name: "Headsets", blurb: "Over-ear headphones for music, calls and gaming" },

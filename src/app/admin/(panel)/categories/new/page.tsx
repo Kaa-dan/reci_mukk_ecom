@@ -1,4 +1,4 @@
-import { CategoryForm } from "@/components/admin/CategoryForms";
+import { CategoryForm } from "@/components/admin/CategoryForm";
 import { PageTitle } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/server/auth";
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Category, ProductArtInfo } from "@/lib/products";
+import type { CategoryLink, ProductArtInfo } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { Icon } from "./Icon";
 import { ProductArt } from "./ProductArt";
@@ -17,10 +17,15 @@ export type SearchItem = {
   art: ProductArtInfo;
 };
 
-const suggestions = ["Noise", "Power bank", "Soundbar", "USB-C", "Gaming"];
+const popular = ["Noise", "Power bank", "Soundbar", "USB-C", "Gaming"];
+
+function matches(it: SearchItem, terms: string[]) {
+  const hay = `${it.name} ${it.category} ${it.connectivity ?? ""}`.toLowerCase();
+  return terms.every((t) => hay.includes(t.replace(/s$/, "")));
+}
 
 /** Search icon that opens a full-width instant search over the catalogue. */
-export function SearchButton({ items, categories }: { items: SearchItem[]; categories: Category[] }) {
+export function SearchButton({ items, categories }: { items: SearchItem[]; categories: CategoryLink[] }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -40,11 +45,10 @@ export function SearchButton({ items, categories }: { items: SearchItem[]; categ
   const results = useMemo(() => {
     const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
     if (!terms.length) return items.slice(0, 4);
-    return items.filter((it) => {
-      const hay = `${it.name} ${it.category} ${it.connectivity ?? ""}`.toLowerCase();
-      return terms.every((t) => hay.includes(t.replace(/s$/, "")));
-    });
+    return items.filter((it) => matches(it, terms));
   }, [q, items]);
+  // Only suggest words that find something.
+  const suggestions = useMemo(() => popular.filter((s) => items.some((it) => matches(it, s.toLowerCase().split(" ")))), [items]);
 
   const close = () => setOpen(false);
 

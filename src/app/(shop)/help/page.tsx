@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // Check these answers against how you actually run the shop.
 const faqs = [
   ["How much is shipping?", `Free on orders over ${formatPrice(site.freeShippingThreshold)}. Below that it's ${formatPrice(site.shippingFee)}.`],
-  ["Can I pay cash on delivery?", site.codFee ? `Yes. Cash on delivery adds ${formatPrice(site.codFee)} to the order. The payment options open to you are shown at checkout.` : "Yes. The payment options open to you are shown at checkout."],
+  ["How do I pay?", "Place your order without paying. We then call or message you on your mobile number to take payment by Google Pay, and your order is confirmed once you've paid."],
   ["Can I return something?", "Yes, within 7 days of delivery, as long as it's unused and in its original box with all accessories."],
   ["How do I know it works with my phone or laptop?", "Look under Specs on the product page. Connection type, ports and supported systems are listed there."],
   ["Is it safe to use any charger?", "Use one that meets the wattage listed under Specs. A USB-C charger with a higher rating is fine: the device only draws what it needs."],

@@ -6,7 +6,8 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { PageTitle } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/server/auth";
-import { getAdminCategories, toAdminProduct } from "@/lib/server/catalog";
+import { toAdminProduct } from "@/lib/server/catalog";
+import { getAdminCategories } from "@/lib/server/categories";
 import { collections } from "@/lib/server/db";
 
 export const metadata = { title: "Edit product" };

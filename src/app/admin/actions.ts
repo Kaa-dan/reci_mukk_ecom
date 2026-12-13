@@ -1,13 +1,14 @@
 "use server";
 
 import { ObjectId } from "mongodb";
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { assertAdminHost, requireAdmin } from "@/lib/server/auth";
-import { CATEGORIES_TAG, getAdminCategories, PRODUCTS_TAG } from "@/lib/server/catalog";
+import { PRODUCTS_TAG } from "@/lib/server/catalog";
+import { CATEGORIES_TAG, getAdminCategories } from "@/lib/server/categories";
 import { CONTENT_TAG } from "@/lib/server/content";
 import { normalizeCode } from "@/lib/server/coupons";
 import { collections, type OrderStatus, type ProductDoc, type StockReason } from "@/lib/server/db";
@@ -72,7 +73,6 @@ export async function logout() {
 const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 const blankToUndefined = (v: unknown) => (v === "" || v == null ? undefined : v);
 const optionalInt = (min = 0) => z.preprocess(blankToUndefined, z.coerce.number().int().min(min).optional());
-const optionalMoney = z.preprocess(blankToUndefined, z.coerce.number().min(0).max(10_000_000).optional());
 /** <input type="datetime-local"> values are in India time. */
 const optionalDate = z.preprocess(
   (v) => (typeof v === "string" && v ? new Date(`${v}:00+05:30`) : undefined),
@@ -99,29 +99,50 @@ const idOf = (fd: FormData) => {
 
 // ---- Products --------------------------------------------------------------
 
+// Every rule names its field, so the admin can tell what to fix.
+const text = (label: string, max: number) => z.string().trim().max(max, `${label} is too long (${max} characters at most).`);
+const requiredText = (label: string, max: number) => text(label, max).min(2, `${label} is required.`);
+const wholeNumber = (label: string, max: number) =>
+  z.coerce
+    .number(`${label} must be a number.`)
+    .int(`${label} must be a whole number.`)
+    .min(0, `${label} can't be negative.`)
+    .max(max, `${label} is too high.`);
+/** Optional amount: blank and 0 both mean "not set". */
+const blankOrZero = (v: unknown) => (v == null || String(v).trim() === "" || Number(v) === 0 ? undefined : v);
+
 const productSchema = z.object({
-  name: z.string().trim().min(2, "Name is required.").max(100),
+  name: requiredText("Name", 100),
   slug: z
     .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug can only use lowercase letters, numbers and dashes."),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Enter a URL slug using English letters or numbers, e.g. wireless-earbuds.")
+    .max(120, "URL slug is too long (120 characters at most)."),
   category: z.string().min(1, "Choose a category."),
-  price: z.coerce.number().int("Selling price must be a whole number of rupees.").positive("Selling price must be greater than 0."),
-  compareAtPrice: optionalInt(1),
-  costPrice: optionalMoney,
-  sku: z.string().trim().max(40),
-  supplier: z.string().trim().max(80),
-  weightGrams: z.preprocess(blankToUndefined, z.coerce.number().positive().max(5000).optional()),
-  lowStockAt: z.coerce.number().int().min(0).max(1000),
-  stock: z.coerce.number().int().min(0, "Stock can't be negative."),
-  short: z.string().trim().min(2, "Short description is required.").max(140),
-  description: z.string().trim().min(2, "Description is required.").max(2000),
+  price: z.coerce
+    .number("Selling price must be a number.")
+    .int("Selling price must be a whole number of rupees.")
+    .positive("Selling price must be greater than 0.")
+    .max(10_000_000, "Selling price is too high."),
+  compareAtPrice: z.preprocess(blankOrZero, wholeNumber("MRP", 10_000_000).optional()),
+  costPrice: z.preprocess(
+    blankToUndefined,
+    z.coerce.number("Cost price must be a number.").min(0, "Cost price can't be negative.").max(10_000_000, "Cost price is too high.").optional(),
+  ),
+  sku: text("SKU", 40),
+  supplier: text("Supplier", 80),
+  weightGrams: z.preprocess(
+    blankOrZero,
+    z.coerce.number("Weight must be a number.").positive("Weight can't be negative.").max(5000, "Weight must be 5000 g or less.").optional(),
+  ),
+  lowStockAt: wholeNumber("Low-stock alert", 1000),
+  stock: wholeNumber("Stock", 1_000_000),
+  short: requiredText("Short description", 140),
+  description: requiredText("Description", 5000),
   details: z.string().transform(lines),
-  optionName: z.string().trim().max(30),
+  optionName: text("Option name", 30),
   variants: z
-    .array(z.object({ value: z.string().trim().min(1).max(20), stock: z.coerce.number().int().min(0, "Stock can't be negative.") }))
-    .max(30),
+    .array(z.object({ value: text("Each size or length", 20), stock: wholeNumber("Stock for each size or length", 1_000_000) }))
+    .max(30, "Up to 30 sizes or lengths per product."),
   /** Separate stock per option value, or one shared count. */
   trackVariants: z.boolean(),
   images: z.array(imageUrl).max(12, "Up to 12 photos per product."),
@@ -132,8 +153,9 @@ const productSchema = z.object({
   active: z.boolean(),
 });
 
+/** "Café Necklace " -> "cafe-necklace" */
 function slugify(s: string) {
-  return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -143,9 +165,11 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   const id = get("id");
   const values = all("variantValue");
   const stocks = all("variantStock");
+  // Tidy whatever was typed (spaces, capitals, a pasted product link) instead of rejecting it.
+  const typedSlug = slugify(get("slug").replace(/^.*\/products\//, ""));
   const parsed = productSchema.safeParse({
     name: get("name"),
-    slug: get("slug") || slugify(get("name")),
+    slug: typedSlug || slugify(get("name")),
     category: get("category"),
     price: get("price"),
     compareAtPrice: get("compareAtPrice"),
@@ -168,11 +192,12 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     isNew: formData.get("isNew") === "on",
     active: formData.get("active") === "on",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
-  const { optionName, variants, trackVariants, compareAtPrice, costPrice, sku, supplier, weightGrams, images, ...rest } = parsed.data;
-  if (!(await getAdminCategories()).some((c) => c.slug === rest.category)) return { error: "Choose a category." };
-  if (compareAtPrice && compareAtPrice <= rest.price) {
-    return { error: "MRP / compare-at price must be higher than the selling price (or left empty)." };
+  if (!parsed.success) return { error: [...new Set(parsed.error.issues.map((i) => i.message))].join(" ") };
+  const { optionName, variants, trackVariants, compareAtPrice: mrp, costPrice, sku, supplier, weightGrams, images, ...rest } = parsed.data;
+  // MRP equal to the selling price simply means there is no discount to show.
+  const compareAtPrice = mrp === rest.price ? undefined : mrp;
+  if (compareAtPrice && compareAtPrice < rest.price) {
+    return { error: "MRP must be higher than the selling price (or left empty)." };
   }
   if (variants.length && !optionName) return { error: "Give the option a name, e.g. Size or Length." };
   if (new Set(variants.map((v) => v.value.toLowerCase())).size !== variants.length) {
@@ -197,7 +222,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     updatedAt: new Date(),
   };
 
-  const { products } = await collections();
+  const { products, categories } = await collections();
+  if (!(await categories.findOne({ slug: doc.category }, { projection: { _id: 1 } }))) return { error: "Choose a category." };
   const clash = await products.findOne({ slug: doc.slug }, { projection: { _id: 1 } });
   if (clash && clash._id.toHexString() !== id) return { error: `Another product already uses the slug "${doc.slug}".` };
   if (sku) {
@@ -266,44 +292,55 @@ export async function deleteProduct(formData: FormData) {
 // ---- Categories ------------------------------------------------------------
 
 const categorySchema = z.object({
-  name: z.string().trim().min(2, "Name is required.").max(40),
-  blurb: z.string().trim().min(2, "Short description is required.").max(100),
+  name: requiredText("Name", 40),
+  blurb: text("Short description", 120),
   image: z.union([z.literal(""), imageUrl]),
   active: z.boolean(),
 });
 
-const LAST_VISIBLE = "At least one category has to stay visible on the shop.";
-
 export async function saveCategory(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
+  const get = (k: string) => String(formData.get(k) ?? "");
   const parsed = categorySchema.safeParse({
-    name: formData.get("name") ?? "",
-    blurb: formData.get("blurb") ?? "",
-    image: String(formData.getAll("image")[0] ?? ""),
+    name: get("name"),
+    blurb: get("blurb"),
+    image: get("image"),
     active: formData.get("active") === "on",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
-  const { image, ...fields } = parsed.data;
-  const list = await getAdminCategories();
+  if (!parsed.success) return { error: [...new Set(parsed.error.issues.map((i) => i.message))].join(" ") };
+  const { image, ...rest } = parsed.data;
+  await getAdminCategories(); // saves the starting ones first, so a new one adds to them
   const { categories } = await collections();
 
-  const isEdit = !!formData.get("id");
-  const _id = idOf(formData);
-  if (isEdit && !list.some((c) => _id && c._id.equals(_id))) return { error: "Unknown category." };
-  const others = list.filter((c) => !_id || !c._id.equals(_id));
-  if (others.some((c) => c.name.toLowerCase() === fields.name.toLowerCase())) return { error: `There is already a category called "${fields.name}".` };
-  if (!fields.active && !others.some((c) => c.active)) return { error: LAST_VISIBLE };
-
-  if (isEdit && _id) {
-    await categories.updateOne({ _id }, { $set: { ...fields, ...(image ? { image } : {}), updatedAt: new Date() }, ...(image ? {} : { $unset: { image: "" as const } }) });
+  if (get("id")) {
+    // The slug is left alone: products and shared links point at it.
+    const _id = idOf(formData);
+    const res = _id && (await categories.updateOne({ _id }, { $set: { ...rest, ...(image ? { image } : {}), updatedAt: new Date() }, ...(image ? {} : { $unset: unsetFields(["image"]) }) }));
+    if (!res || !res.matchedCount) return { error: "Unknown category." };
   } else {
-    const slug = slugify(String(formData.get("slug") ?? "").trim() || fields.name);
-    if (!slug) return { error: "Enter a web address using letters or numbers." };
-    if (list.some((c) => c.slug === slug)) return { error: `Another category already uses the web address "${slug}".` };
-    const position = Math.max(0, ...list.map((c) => c.position)) + 1;
-    await categories.insertOne({ ...fields, slug, image: image || undefined, position, _id: new ObjectId(), createdAt: new Date(), updatedAt: new Date() });
+    const slug = slugify(get("slug").replace(/^.*\/collections\//, "")) || slugify(rest.name);
+    if (!slug) return { error: "Enter a URL slug using English letters or numbers, e.g. earbuds." };
+    if (slug.length > 60) return { error: "URL slug is too long (60 characters at most)." };
+    if (await categories.findOne({ slug }, { projection: { _id: 1 } })) return { error: `Another category already uses the slug "${slug}".` };
+    const last = await categories.find().sort({ position: -1 }).limit(1).next();
+    const now = new Date();
+    await categories.insertOne({ ...rest, slug, image: image || undefined, _id: new ObjectId(), position: (last?.position ?? 0) + 1, createdAt: now, updatedAt: now });
   }
   updateTag(CATEGORIES_TAG);
+  redirect("/admin/categories");
+}
+
+export async function deleteCategory(formData: FormData) {
+  await requireAdmin();
+  const _id = idOf(formData);
+  if (_id) {
+    const { categories, products } = await collections();
+    const c = await categories.findOne({ _id });
+    // The page explains this; checked again here in case a product was added meanwhile.
+    if (c && (await products.findOne({ category: c.slug }, { projection: { _id: 1 } }))) redirect(`/admin/categories/${_id.toHexString()}`);
+    await categories.deleteOne({ _id });
+    updateTag(CATEGORIES_TAG);
+  }
   redirect("/admin/categories");
 }
 
@@ -311,38 +348,24 @@ export async function saveCategory(_prev: FormState, formData: FormData): Promis
 export async function moveCategory(formData: FormData) {
   await requireAdmin();
   const _id = idOf(formData);
-  const dir = formData.get("dir") === "up" ? -1 : 1;
   if (!_id) return;
-  const list = await getAdminCategories();
+  const { categories } = await collections();
+  const list = await categories.find().sort({ position: 1, createdAt: 1 }).toArray();
   const i = list.findIndex((c) => c._id.equals(_id));
-  const j = i + dir;
+  const j = i + (formData.get("dir") === "up" ? -1 : 1);
   if (i < 0 || j < 0 || j >= list.length) return;
   [list[i], list[j]] = [list[j], list[i]];
-  const { categories } = await collections();
   await Promise.all(list.map((c, n) => categories.updateOne({ _id: c._id }, { $set: { position: n + 1 } })));
   updateTag(CATEGORIES_TAG);
 }
 
-/** Deletes a category, first moving any products in it to the one chosen. */
-export async function deleteCategory(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function toggleCategory(formData: FormData) {
   await requireAdmin();
   const _id = idOf(formData);
-  const list = await getAdminCategories();
-  const category = list.find((c) => _id && c._id.equals(_id));
-  if (!category) return { error: "Unknown category." };
-  const others = list.filter((c) => c !== category);
-  if (!others.some((c) => c.active)) return { error: LAST_VISIBLE };
-
-  const { categories, products } = await collections();
-  const moveTo = String(formData.get("moveTo") ?? "");
-  if (await products.countDocuments({ category: category.slug }, { limit: 1 })) {
-    if (!others.some((c) => c.slug === moveTo)) return { error: "Choose where its products should go." };
-    await products.updateMany({ category: category.slug }, { $set: { category: moveTo, updatedAt: new Date() } });
-    updateTag(PRODUCTS_TAG);
-  }
-  await categories.deleteOne({ _id: category._id });
+  if (!_id) return;
+  const { categories } = await collections();
+  await categories.updateOne({ _id }, [{ $set: { active: { $not: "$active" }, updatedAt: "$$NOW" } }]);
   updateTag(CATEGORIES_TAG);
-  redirect("/admin/categories");
 }
 
 // ---- Inventory -------------------------------------------------------------
@@ -678,5 +701,6 @@ export async function updateOrder(_prev: FormState, formData: FormData): Promise
   if (status === "cancelled" && before.status !== "cancelled" && before.stockCommitted) {
     if (await releaseStock(before, admin.email)) updateTag(PRODUCTS_TAG);
   }
+  refresh(); // show the new status, not "awaiting payment"
   return { error: undefined };
 }

@@ -1,7 +1,7 @@
 import { ProductForm } from "@/components/admin/ProductForm";
 import { PageTitle } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/server/auth";
-import { getAdminCategories } from "@/lib/server/catalog";
+import { getAdminCategories } from "@/lib/server/categories";
 
 export const metadata = { title: "New product" };
 

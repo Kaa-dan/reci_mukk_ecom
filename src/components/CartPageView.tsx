@@ -37,7 +37,7 @@ export function CartPageView() {
         <Link href="/checkout" className="btn btn-dark w-full">
           Checkout
         </Link>
-        <p className="text-xs text-muted">Payment options are shown at checkout.</p>
+        <p className="text-xs text-muted">No payment now. We contact you to pay by Google Pay.</p>
       </aside>
     </div>
   );

@@ -1,13 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { TabbedCarousel } from "@/components/Carousel";
+import { CategoryShowcase } from "@/components/CategoryShowcase";
 import { HeroBanners } from "@/components/HeroBanners";
 import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductRow } from "@/components/ProductCard";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import type { Product } from "@/lib/products";
-import { getCategories, getProducts } from "@/lib/server/catalog";
+import { getProducts } from "@/lib/server/catalog";
+import { getShopCategories } from "@/lib/server/categories";
 import { getStorefrontContent } from "@/lib/server/content";
 import { promises } from "@/lib/site";
 import { scrapMessage } from "@/lib/whatsapp";
@@ -27,9 +28,7 @@ function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string;
 }
 
 export default async function Home() {
-  const [all, categories, { hero }] = await Promise.all([getProducts(), getCategories(), getStorefrontContent()]);
-  // A category with nothing to show would be an empty tile.
-  const shown = categories.filter((c) => c.image || all.some((p) => p.category === c.slug));
+  const [all, categories, { hero }] = await Promise.all([getProducts(), getShopCategories(), getStorefrontContent()]);
   const bestsellers = all.filter((p) => p.bestseller);
   const newIn = [...all.filter((p) => p.isNew), ...all.filter((p) => !p.isNew)].slice(0, 8);
   const budget = all.filter((p) => p.price < 2000);
@@ -98,34 +97,7 @@ export default async function Home() {
         </ul>
       </section>
 
-      {/* Categories */}
-      <section className="reveal mx-auto max-w-[90rem] px-5 pt-16 sm:px-8 sm:pt-24">
-        <SectionHead eyebrow="Shop by category" title="Find what you need" />
-        <ul className={`no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:px-0 ${shown.length === 5 ? "lg:grid-cols-5" : shown.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-4"}`}>
-          {shown.map((c) => {
-            const cover = all.find((p) => p.category === c.slug && p.bestseller) ?? all.find((p) => p.category === c.slug);
-            const count = all.filter((p) => p.category === c.slug).length;
-            return (
-              <li key={c.slug} className="w-[62%] shrink-0 snap-start sm:w-auto">
-                <Link href={`/collections/${c.slug}`} className="group block">
-                  <div className="img-fade relative aspect-[3/4] overflow-hidden bg-cream">
-                    <div className="relative h-full w-full transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.06]">
-                      {c.image ? <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 25vw, 60vw" className="object-cover" /> : cover && <ProductArt product={cover} sizes="(min-width: 1024px) 25vw, 60vw" />}
-                    </div>
-                  </div>
-                  <div className="mt-4 flex items-baseline justify-between">
-                    <p className="font-serif text-2xl">{c.name}</p>
-                    <span className="text-xs text-muted">{count}</span>
-                  </div>
-                  <p className="mt-1 flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-ink">
-                    Shop now <Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-                  </p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <CategoryShowcase categories={categories} />
 
       {/* Edits carousel */}
       <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
