@@ -12,9 +12,10 @@ export default async function ShopPage() {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   return (
     <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-10 sm:px-8 sm:pt-20">
-      <header className="fade-up mb-7 sm:mb-9">
-        <h1 className="font-display text-[2.75rem] leading-none sm:text-7xl">Shop all</h1>
-        <p className="mt-4 max-w-md text-muted">Filter by price or connection to find the right one.</p>
+      <header className="fade-up mb-8 text-center sm:mb-10">
+        <p className="eyebrow">The collection</p>
+        <h1 className="mt-3 font-serif text-[2.75rem] font-normal leading-none sm:text-7xl">Shop all</h1>
+        <p className="mx-auto mt-4 max-w-md text-muted">Filter by price or connection to find the right one.</p>
       </header>
       {/* Filters come from the URL; the fallback is the full, unfiltered list */}
       <Suspense fallback={<CollectionView products={products} categories={categories} />}>

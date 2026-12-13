@@ -27,36 +27,44 @@ const tips = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-5xl px-5 pb-10 pt-10 sm:px-8 sm:pt-16">
-      <h1 className="font-display text-[2.6rem] leading-none sm:text-6xl">Help &amp; FAQ</h1>
+    <div className="mx-auto max-w-5xl px-5 pb-10 pt-10 sm:px-6 sm:pt-14">
+      <header className="text-center">
+        <p className="eyebrow">Good to know</p>
+        <h1 className="mt-3 font-serif text-[2.75rem] leading-none sm:text-6xl">Help &amp; FAQ</h1>
+        <p className="mx-auto mt-5 max-w-2xl text-muted">
+          Shipping, payment, returns, repairs and scrap mobiles, plus a few habits that make batteries last.
+        </p>
+      </header>
 
-      <div className="mt-8 border-t border-line sm:mt-12">
-        {faqs.map(([q, a]) => (
-          <details key={q} className="border-b border-line py-5">
-            <summary className="flex items-center justify-between gap-4 text-lg font-medium">
-              {q}
-              <Icon name="chevron" className="chevron h-5 w-5 shrink-0 transition-transform" />
-            </summary>
-            <p className="max-w-2xl pt-3 leading-relaxed text-muted">{a}</p>
-          </details>
+      <ol className="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-3 sm:gap-6">
+        {tips.map(([t, d], i) => (
+          <li key={t} className="flex gap-4 border border-line p-5 sm:gap-5 sm:p-6">
+            <span className="font-serif text-4xl text-gold-dark">{i + 1}</span>
+            <div>
+              <h2 className="font-serif text-2xl">{t}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{d}</p>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <section className="mt-14 sm:mt-20">
-        <h2 className="font-display text-3xl sm:text-4xl">Make batteries last</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-          {tips.map(([t, d]) => (
-            <li key={t} className="rounded-2xl bg-mist p-5 sm:p-6">
-              <h3 className="font-display text-lg leading-snug">{t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{d}</p>
-            </li>
-          ))}
-        </ul>
+      <section className="mt-16">
+        <Promises />
       </section>
 
-      <section className="mt-14 sm:mt-20">
-        <h2 className="mb-6 font-display text-3xl sm:text-4xl">Buying from us</h2>
-        <Promises />
+      <section className="mt-16 sm:mt-20">
+        <h2 className="text-center font-serif text-[2.1rem] leading-tight sm:text-4xl">Frequently asked questions</h2>
+        <div className="mt-8 border-t border-line sm:mt-10">
+          {faqs.map(([q, a]) => (
+            <details key={q} className="border-b border-line py-5">
+              <summary className="flex items-center justify-between gap-4 font-serif text-lg sm:text-xl">
+                {q}
+                <Icon name="chevron" className="chevron h-5 w-5 shrink-0 transition-transform" />
+              </summary>
+              <p className="pt-3 leading-relaxed text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </div>
   );

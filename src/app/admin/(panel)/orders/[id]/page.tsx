@@ -19,12 +19,12 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
 
   return (
     <>
-      <Link href="/admin/orders" className="text-xs font-medium text-muted hover:text-ink">← Orders</Link>
+      <Link href="/admin/orders" className="text-xs uppercase tracking-[0.12em] text-muted hover:text-ink">← Orders</Link>
       <PageTitle action={<StatusBadge status={o.status} />}>Order {o.number}</PageTitle>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:gap-8">
         <div className="space-y-6">
-          <section className="rounded-xl border border-line bg-white p-5 sm:p-6">
-            <h2 className="font-display text-2xl">Items</h2>
+          <section className="border border-line bg-white p-5 sm:p-6">
+            <h2 className="font-serif text-2xl">Items</h2>
             <table className="mt-4 w-full text-sm">
               <tbody className="divide-y divide-line">
                 {o.items.map((i) => (
@@ -59,21 +59,21 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             </dl>
           </section>
           <section className="grid gap-6 sm:grid-cols-2">
-            <div className="break-words rounded-xl border border-line bg-white p-5 text-sm leading-relaxed sm:p-6">
-              <h2 className="mb-3 font-display text-2xl">Customer</h2>
+            <div className="break-words border border-line bg-white p-5 text-sm leading-relaxed sm:p-6">
+              <h2 className="mb-3 font-serif text-2xl">Customer</h2>
               {o.customer.name}<br />
               <a href={`tel:${o.customer.phone}`} className="underline">{o.customer.phone}</a><br />
               <a href={`mailto:${o.customer.email}`} className="underline">{o.customer.email}</a>
             </div>
-            <div className="rounded-xl border border-line bg-white p-5 text-sm leading-relaxed sm:p-6">
-              <h2 className="mb-3 font-display text-2xl">Ship to</h2>
+            <div className="border border-line bg-white p-5 text-sm leading-relaxed sm:p-6">
+              <h2 className="mb-3 font-serif text-2xl">Ship to</h2>
               {o.address.line1}<br />
               {o.address.line2 && <>{o.address.line2}<br /></>}
               {o.address.city}, {o.address.state} {o.address.pincode}
             </div>
           </section>
-          <section className="rounded-xl border border-line bg-white p-5 text-sm sm:p-6">
-            <h2 className="mb-3 font-display text-2xl">Payment</h2>
+          <section className="border border-line bg-white p-5 text-sm sm:p-6">
+            <h2 className="mb-3 font-serif text-2xl">Payment</h2>
             <p>{o.paymentMethod === "cod" ? "Cash on delivery" : "Razorpay"}</p>
             {o.razorpay && (
               <p className="mt-1 break-all font-mono text-xs text-muted">
@@ -84,7 +84,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             {o.stockIssue && <p className="mt-2 text-red-700">Some items were out of stock when this order was confirmed. Check inventory.</p>}
           </section>
         </div>
-        <aside className="order-first h-fit rounded-xl border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-8 lg:order-none">
+        <aside className="order-first h-fit border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-8 lg:order-none">
           <OrderUpdateForm
             id={o._id.toHexString()}
             status={o.status}

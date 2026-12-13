@@ -35,10 +35,10 @@ export default async function ProductsPage() {
             {list.map((p) => {
               const margin = p.costPrice != null ? ((p.price - p.costPrice) / p.price) * 100 : null;
               return (
-                <tr key={p.id} className="hover:bg-paper">
+                <tr key={p.id} className="hover:bg-ivory">
                   <td className="p-3">
                     <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 font-medium hover:underline">
-                      <span className="relative block h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-mist"><ProductArt product={{ ...toArtInfo(p), images: p.images }} sizes="40px" /></span>
+                      <span className="relative block h-12 w-10 shrink-0 overflow-hidden bg-cream"><ProductArt product={{ ...toArtInfo(p), images: p.images }} sizes="40px" /></span>
                       <span className="min-w-0">
                         {p.name}
                         <span className="block text-xs font-normal text-muted">

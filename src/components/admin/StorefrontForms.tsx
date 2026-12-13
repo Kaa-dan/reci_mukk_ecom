@@ -61,12 +61,12 @@ export function BannerForm({ banner }: { banner?: BannerFormValues }) {
       <Card title="Text">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelCls}>Small heading<input name="eyebrow" defaultValue={b?.eyebrow} maxLength={60} placeholder="The festive edit" className={inputCls} /></label>
-          <label className={labelCls}>Heading<input name="title" required defaultValue={b?.title} maxLength={80} placeholder="New audio, just in" className={inputCls} /></label>
+          <label className={labelCls}>Heading<input name="title" required defaultValue={b?.title} maxLength={80} placeholder="Gold for every celebration" className={inputCls} /></label>
           <label className={`${labelCls} sm:col-span-2`}>Text<textarea name="subtitle" rows={2} defaultValue={b?.subtitle} maxLength={200} className={inputCls} /></label>
           <label className={labelCls}>Button label<input name="ctaLabel" defaultValue={b?.ctaLabel} maxLength={30} placeholder="Shop the edit" className={inputCls} /></label>
           <label className={labelCls}>
             Button link
-            <input name="ctaHref" defaultValue={b?.ctaHref} placeholder="/shop?edit=gifts" className={inputCls} />
+            <input name="ctaHref" defaultValue={b?.ctaHref} placeholder="/shop?edit=new" className={inputCls} />
             <span className={hintCls}>A page on the shop, like /collections/earbuds, or a full https:// link.</span>
           </label>
           <label className={labelCls}>

@@ -28,7 +28,7 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
   };
 
   const arrow =
-    "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/95 shadow-[0_6px_20px_-8px_rgba(20,23,26,0.4)] transition-opacity duration-300 hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:opacity-0 lg:flex";
+    "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/95 shadow-[0_6px_20px_-8px_rgba(42,35,32,0.4)] transition-opacity duration-300 hover:bg-ink hover:text-ivory disabled:pointer-events-none disabled:opacity-0 lg:flex";
 
   return (
     <div className="relative">
@@ -50,7 +50,7 @@ export function TabbedCarousel({ tabs }: { tabs: { label: string; content: React
   const [i, setI] = useState(0);
   return (
     <div>
-      <div role="tablist" aria-label="Product edits" className="no-scrollbar mb-7 flex gap-5 overflow-x-auto sm:gap-9">
+      <div role="tablist" aria-label="Product edits" className="mb-8 flex justify-center gap-6 sm:gap-10">
         {tabs.map((t, n) => (
           <button
             key={t.label}
@@ -59,7 +59,7 @@ export function TabbedCarousel({ tabs }: { tabs: { label: string; content: React
             aria-selected={i === n}
             aria-controls={`panel-${n}`}
             onClick={() => setI(n)}
-            className={`shrink-0 pb-1 font-display text-xl transition-colors sm:text-3xl ${i === n ? "link-u link-u-on text-ink" : "link-u text-muted hover:text-ink"}`}
+            className={`pb-1 font-serif text-xl transition-colors sm:text-2xl ${i === n ? "link-u link-u-on text-ink" : "link-u text-muted hover:text-ink"}`}
           >
             {t.label}
           </button>

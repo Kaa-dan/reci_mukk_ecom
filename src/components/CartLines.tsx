@@ -12,7 +12,7 @@ export function CartLines({ lines }: { lines: CartLine[] }) {
       {lines.map((line) => {
         return (
           <li key={line.key} className="flex gap-3 py-5 sm:gap-4">
-            <div className="relative h-28 w-[5.5rem] shrink-0 overflow-hidden rounded-lg bg-mist sm:w-24">
+            <div className="relative h-28 w-[5.5rem] shrink-0 overflow-hidden bg-cream sm:w-24">
               <ProductArt product={line.art} sizes="96px" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
@@ -20,7 +20,7 @@ export function CartLines({ lines }: { lines: CartLine[] }) {
                 <Link
                   href={`/products/${line.slug}`}
                   onClick={() => setCartOpen(false)}
-                  className="font-display text-lg leading-tight hover:text-signal-dark"
+                  className="font-serif text-lg leading-tight hover:text-gold-dark"
                 >
                   {line.name}
                 </Link>
@@ -32,7 +32,7 @@ export function CartLines({ lines }: { lines: CartLine[] }) {
                 </p>
               )}
               <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-                <div className="flex items-center rounded-xl border border-line">
+                <div className="flex items-center border border-line">
                   <button
                     type="button"
                     className="flex h-10 w-10 items-center justify-center disabled:opacity-30"
@@ -55,7 +55,7 @@ export function CartLines({ lines }: { lines: CartLine[] }) {
                 <button
                   type="button"
                   onClick={() => removeLine(line.key)}
-                  className="-mr-1 px-1 py-2.5 text-xs font-medium text-muted underline-offset-4 hover:underline"
+                  className="-mr-1 px-1 py-2.5 text-xs uppercase tracking-[0.15em] text-muted underline-offset-4 hover:underline"
                 >
                   Remove
                 </button>

@@ -21,7 +21,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
   return (
     <div className="group relative">
-      <div className="img-fade relative aspect-square sm:aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
+      <div className="img-fade relative aspect-[4/5] overflow-hidden bg-cream">
         <Link href={`/products/${product.slug}`} className="absolute inset-0" tabIndex={-1} aria-hidden>
           <div className="relative h-full w-full transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.04]">
             <ProductArt product={product} priority={priority} />
@@ -34,8 +34,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </Link>
         {badge && (
           <span
-            className={`pointer-events-none absolute left-2 top-2 rounded-full px-2.5 py-1 text-[0.7rem] font-medium sm:left-3 sm:top-3 sm:text-xs ${
-              soldOut ? "bg-line text-muted" : onSale && !product.isNew ? "bg-signal text-ink" : "bg-paper/90 text-ink"
+            className={`pointer-events-none absolute left-2 top-2 px-2 py-1 text-[0.58rem] uppercase tracking-[0.14em] sm:left-3 sm:top-3 sm:text-[0.62rem] sm:tracking-[0.16em] ${
+              soldOut ? "bg-line text-muted" : onSale && !product.isNew ? "bg-ink text-ivory" : "bg-ivory/90 text-ink"
             }`}
           >
             {badge}
@@ -53,8 +53,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         )}
       </div>
       <Link href={`/products/${product.slug}`} className="mt-3 block sm:mt-4">
-        <h3 className="line-clamp-2 font-display text-[1.08rem] leading-snug sm:text-[1.2rem]">{product.name}</h3>
-        <p className="mt-0.5 truncate text-[0.7rem] font-medium text-muted sm:text-[0.7rem]">
+        <h3 className="line-clamp-2 font-serif text-[1.08rem] leading-snug sm:text-[1.2rem]">{product.name}</h3>
+        <p className="mt-0.5 truncate text-[0.64rem] uppercase tracking-[0.14em] text-muted sm:text-[0.7rem] sm:tracking-[0.16em]">
           {product.short}
         </p>
         <p className="mt-1.5 text-sm sm:mt-2">

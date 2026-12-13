@@ -11,8 +11,8 @@ export function CartPageView() {
 
   if (lines.length === 0) {
     return (
-      <div className="rounded-xl border border-line px-6 py-12 text-center sm:p-12">
-        <p className="font-display text-2xl">Your bag is empty</p>
+      <div className="border border-line px-6 py-12 text-center sm:p-12">
+        <p className="font-serif text-2xl">Your bag is empty</p>
         <Link href="/shop" className="btn btn-dark mt-6">Start shopping</Link>
       </div>
     );
@@ -25,7 +25,7 @@ export function CartPageView() {
       <div className="border-t border-line">
         <CartLines lines={lines} />
       </div>
-      <aside className="-mx-5 h-fit space-y-4 bg-mist p-5 sm:mx-0 sm:p-6 md:sticky md:top-24">
+      <aside className="-mx-5 h-fit space-y-4 bg-cream p-5 sm:mx-0 sm:p-6 md:sticky md:top-24">
         <FreeShippingBar subtotal={subtotal} />
         <dl className="space-y-2 border-t border-line pt-4 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>

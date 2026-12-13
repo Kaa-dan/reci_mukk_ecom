@@ -49,7 +49,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
     <form onSubmit={keepFormSubmit(action)} className="max-w-4xl space-y-5 pb-24 sm:space-y-6 sm:pb-0">
       {p && <input type="hidden" name="id" value={p.id} />}
 
-      <Card title="Photos" description="The first photo is the main one on the shop. Drag in several angles: front, side, on the body, in the box.">
+      <Card title="Photos" description="The first photo is the main one on the shop. Drag in several angles: front, side, ports, in the box.">
         <ImageUploader
           name="images"
           initial={p?.images ?? (p?.image ? [p.image] : [])}
@@ -101,15 +101,15 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
           </label>
         </div>
         {s > 0 && (
-          <dl className="mt-5 grid grid-cols-2 gap-px rounded-xl border border-line bg-line text-sm sm:grid-cols-4">
+          <dl className="mt-5 grid grid-cols-2 gap-px border border-line bg-line text-sm sm:grid-cols-4">
             {[
               ["Profit per unit", c ? formatPrice(profit) : "—", c && profit < 0 ? "text-red-700" : ""],
               ["Margin", c ? pct((profit / s) * 100) : "—", c && profit / s < 0.3 ? "text-amber-800" : ""],
               ["Markup", c ? `${(s / c).toFixed(2)}×` : "—", ""],
               ["Shown discount", m > s ? `${Math.round((1 - s / m) * 100)}% off` : "None", m && m <= s ? "text-red-700" : ""],
             ].map(([k, v, cls]) => (
-              <div key={k} className="bg-mist/40 p-3">
-                <dt className="text-[0.7rem] font-medium text-muted">{k}</dt>
+              <div key={k} className="bg-cream/40 p-3">
+                <dt className="text-[0.68rem] uppercase tracking-[0.1em] text-muted">{k}</dt>
                 <dd className={`mt-1 font-medium ${cls}`}>{v}</dd>
               </div>
             ))}
@@ -122,7 +122,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
         description={p ? "Changing stock here is logged as an adjustment. To record a purchase with its cost, use Inventory → Receive stock." : "Opening stock is logged as the first entry in this product's inventory history."}
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className={labelCls}>SKU<input name="sku" defaultValue={p?.sku} placeholder="RM-AU-001" className={inputCls} /></label>
+          <label className={labelCls}>SKU<input name="sku" defaultValue={p?.sku} placeholder="JA-NK-001" className={inputCls} /></label>
           <label className={labelCls}>Supplier<input name="supplier" defaultValue={p?.supplier} className={inputCls} /></label>
           <label className={labelCls}>Weight (g)<input name="weightGrams" type="number" inputMode="decimal" min={0} step="0.1" defaultValue={p?.weightGrams} className={inputCls} /></label>
           <label className={labelCls}>
@@ -134,14 +134,14 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
         <div className="mt-6 border-t border-line pt-5">
           <label className="flex min-h-11 items-center gap-3 text-sm">
             <input type="checkbox" checked={hasOptions} onChange={(e) => (e.target.checked ? enableOptions() : setHasOptions(false))} className="h-4 w-4 accent-[var(--color-ink)]" />
-            This unit comes in colours or sizes
+            This product comes in colours or sizes
           </label>
 
           {hasOptions ? (
             <div className="mt-3">
               <label className={`${labelCls} max-w-xs`}>
                 Option name
-                <input name="optionName" value={optionName} onChange={(e) => setOptionName(e.target.value)} placeholder="Size, Length…" className={inputCls} />
+                <input name="optionName" value={optionName} onChange={(e) => setOptionName(e.target.value)} placeholder="Colour, Size…" className={inputCls} />
               </label>
               <label className="mt-3 flex min-h-11 items-center gap-3 text-sm">
                 <input type="checkbox" name="trackVariants" checked={track} onChange={(e) => setTrack(e.target.checked)} className="h-4 w-4 accent-[var(--color-ink)]" />
@@ -153,7 +153,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
                 </p>
               )}
               <table className="mt-4 w-full max-w-md text-sm">
-                <thead className="text-left text-xs font-medium text-muted">
+                <thead className="text-left text-xs uppercase tracking-[0.1em] text-muted">
                   <tr><th className="pb-2 font-normal">{optionName || "Value"}</th>{track && <th className="pb-2 font-normal">In stock</th>}<th /></tr>
                 </thead>
                 <tbody>
@@ -174,7 +174,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
                 <tfoot>
                   <tr>
                     <td className="pt-2">
-                      <button type="button" onClick={() => setRows((x) => [...x, { value: "", stock: "0" }])} className="min-h-10 text-xs font-medium underline underline-offset-4">
+                      <button type="button" onClick={() => setRows((x) => [...x, { value: "", stock: "0" }])} className="min-h-10 text-xs uppercase tracking-[0.12em] underline underline-offset-4">
                         + Add {optionName ? optionName.toLowerCase() : "value"}
                       </button>
                     </td>
@@ -211,8 +211,8 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
           </label>
           <label className={labelCls}>
             Background tint
-            <input name="tint" type="color" defaultValue={p?.tint ?? "#e9ebe8"} className={`${inputCls} h-10 p-1`} />
-            <span className={hintCls}>Behind the drawn placeholder, if a unit has no photo.</span>
+            <input name="tint" type="color" defaultValue={p?.tint ?? "#f4ede3"} className={`${inputCls} h-10 p-1`} />
+            <span className={hintCls}>Behind the drawn placeholder, if a product has no photo.</span>
           </label>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 text-sm">
@@ -222,7 +222,7 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
         </div>
       </Card>
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-10 flex items-center gap-3 border-t border-line bg-paper/95 px-4 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-10 flex items-center gap-3 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <button type="submit" disabled={pending} className="btn btn-dark flex-1 disabled:opacity-60 sm:flex-none">
           {pending ? "Saving…" : p ? "Save changes" : "Create product"}
         </button>

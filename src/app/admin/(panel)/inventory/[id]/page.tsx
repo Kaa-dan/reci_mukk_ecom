@@ -72,7 +72,7 @@ export default async function ProductStockPage({ params }: PageProps<"/admin/inv
         </Card>
       </div>
 
-      <h2 className="mb-4 mt-10 font-display text-2xl">History</h2>
+      <h2 className="mb-4 mt-10 font-serif text-2xl">History</h2>
       <MovesTable moves={moves} />
     </>
   );

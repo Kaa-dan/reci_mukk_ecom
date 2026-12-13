@@ -22,8 +22,8 @@ export const edits = [
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`whitespace-nowrap font-display leading-none ${className}`} aria-label={`${site.name} home`}>
-      {site.name}<span className="text-signal">.</span>
+    <Link href="/" className={`whitespace-nowrap font-serif uppercase leading-none ${className || "tracking-[0.3em]"}`} aria-label={`${site.name} home`}>
+      RECY<span className="text-gold-dark">MUKK</span>
     </Link>
   );
 }
@@ -41,7 +41,7 @@ export async function Header() {
     art: { slug: p.slug, name: p.name, category: p.category, connectivity: p.connectivity, tint: p.tint, image: p.image },
   }));
 
-  const navItem = "link-u py-1 text-[0.8rem] font-medium";
+  const navItem = "link-u whitespace-nowrap py-1 text-[0.72rem] uppercase tracking-[0.08em] xl:tracking-[0.2em]";
 
   return (
     <>
@@ -54,15 +54,15 @@ export async function Header() {
               <MobileMenu links={navLinks} edits={edits} services={serviceLinks} />
             </div>
             <nav aria-label="Main" className="hidden h-full lg:block">
-              <ul className="flex h-full items-center gap-5 xl:gap-8">
+              <ul className="flex h-full items-center gap-4 xl:gap-7">
                 <li className="group/mega flex h-full items-center">
                   <Link href="/shop" className={navItem}>Shop</Link>
                   {/* Mega menu: opens on hover or keyboard focus */}
-                  <div className="invisible absolute inset-x-0 top-full border-t border-line bg-paper opacity-0 shadow-[0_30px_40px_-30px_rgba(20,23,26,0.3)] transition-[opacity,visibility] duration-300 group-focus-within/mega:visible group-focus-within/mega:opacity-100 group-hover/mega:visible group-hover/mega:opacity-100">
+                  <div className="invisible absolute inset-x-0 top-full border-t border-line bg-ivory opacity-0 shadow-[0_30px_40px_-30px_rgba(42,35,32,0.3)] transition-[opacity,visibility] duration-300 group-focus-within/mega:visible group-focus-within/mega:opacity-100 group-hover/mega:visible group-hover/mega:opacity-100">
                     <div className="mx-auto grid max-w-[90rem] grid-cols-[1fr_1fr_2fr] gap-12 px-8 py-10">
                       <div>
                         <p className="eyebrow">Categories</p>
-                        <ul className="mt-5 space-y-3 font-display text-2xl">
+                        <ul className="mt-5 space-y-3 font-serif text-2xl">
                           {categories.map((c) => (
                             <li key={c.slug}>
                               <Link href={`/collections/${c.slug}`} className="link-u">{c.name}</Link>
@@ -88,13 +88,13 @@ export async function Header() {
                         {featured.map((p) => (
                           <li key={p.slug}>
                             <Link href={`/products/${p.slug}`} className="group/f block">
-                              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
+                              <div className="relative aspect-[4/5] overflow-hidden bg-cream">
                                 <div className="relative h-full w-full transition-transform duration-700 ease-[var(--ease-lux)] group-hover/f:scale-105">
                                   <ProductArt product={p} sizes="20vw" />
                                 </div>
                               </div>
-                              <p className="mt-3 font-display text-lg">{p.name}</p>
-                              <p className="text-[0.8rem] font-medium text-muted">Bestseller · {formatPrice(p.price)}</p>
+                              <p className="mt-3 font-serif text-lg">{p.name}</p>
+                              <p className="text-[0.7rem] uppercase tracking-[0.16em] text-muted">Bestseller · {formatPrice(p.price)}</p>
                             </Link>
                           </li>
                         ))}
@@ -102,16 +102,16 @@ export async function Header() {
                     </div>
                   </div>
                 </li>
-                <li className="hidden xl:block"><Link href="/shop?edit=new" className={navItem}>New in</Link></li>
-                <li><Link href="/shop?edit=bestsellers" className={navItem}>Bestsellers</Link></li>
-                {serviceLinks.map((s) => (
-                  <li key={s.href}><Link href={s.href} className={`${navItem} whitespace-nowrap`}>{s.label}</Link></li>
+                <li className="hidden 2xl:block"><Link href="/shop?edit=new" className={navItem}>New in</Link></li>
+                <li className="hidden 2xl:block"><Link href="/shop?edit=bestsellers" className={navItem}>Bestsellers</Link></li>
+                {serviceLinks.map((l) => (
+                  <li key={l.href}><Link href={l.href} className={navItem}>{l.label}</Link></li>
                 ))}
               </ul>
             </nav>
           </div>
 
-          <Logo className="text-lg min-[400px]:text-xl sm:text-[1.65rem]" />
+          <Logo className="text-lg tracking-[0.22em] min-[400px]:text-xl min-[400px]:tracking-[0.3em] sm:text-[1.65rem]" />
 
           {/* Right: utilities */}
           <div className="-mr-2 flex items-center justify-end sm:mr-0 sm:gap-2">

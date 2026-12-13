@@ -28,7 +28,7 @@ function loadRazorpay() {
   });
 }
 
-const input = "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none focus:border-signal-dark";
+const input = "w-full border border-line bg-white px-4 py-3 text-sm outline-none focus:border-gold-dark";
 
 export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boolean; codEnabled: boolean }) {
   const { lines, subtotal } = useCart();
@@ -61,8 +61,8 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
 
   if (lines.length === 0) {
     return (
-      <div className="rounded-xl border border-line px-6 py-12 text-center sm:p-12">
-        <p className="font-display text-2xl">Your bag is empty</p>
+      <div className="border border-line px-6 py-12 text-center sm:p-12">
+        <p className="font-serif text-2xl">Your bag is empty</p>
         <Link href="/shop" className="btn btn-dark mt-6">Start shopping</Link>
       </div>
     );
@@ -158,7 +158,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
     <form onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
       <div className="space-y-9 sm:space-y-10">
         {/* Phones and tablets: what you're paying for, up front and collapsible */}
-        <details className="group -mx-5 border-y border-line bg-mist sm:-mx-6 lg:hidden">
+        <details className="group -mx-5 border-y border-line bg-cream sm:-mx-6 lg:hidden">
           <summary className="flex items-center justify-between gap-4 px-5 py-4 text-sm sm:px-6">
             <span className="flex items-center gap-2">
               <span className="group-open:hidden">Show order summary</span>
@@ -171,7 +171,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         </details>
 
         <fieldset className="space-y-4">
-          <legend className="mb-3 font-display text-2xl sm:mb-4">Contact</legend>
+          <legend className="mb-3 font-serif text-2xl sm:mb-4">Contact</legend>
           <input name="name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" required placeholder="Full name" aria-label="Full name" className={input} />
           <div className="grid gap-4 sm:grid-cols-2">
             <input name="email" type="email" autoComplete="email" enterKeyHint="next" required placeholder="Email" aria-label="Email" className={input} />
@@ -180,7 +180,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="mb-3 font-display text-2xl sm:mb-4">Delivery address</legend>
+          <legend className="mb-3 font-serif text-2xl sm:mb-4">Delivery address</legend>
           <input name="line1" autoComplete="address-line1" required placeholder="House no., street, area" aria-label="Address line 1" className={input} />
           <input name="line2" autoComplete="address-line2" placeholder="Landmark (optional)" aria-label="Address line 2" className={input} />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -191,10 +191,10 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         </fieldset>
 
         <fieldset>
-          <legend className="mb-3 font-display text-2xl sm:mb-4">Payment</legend>
+          <legend className="mb-3 font-serif text-2xl sm:mb-4">Payment</legend>
           <div className="space-y-3">
             {onlineEnabled && (
-              <label className={`flex cursor-pointer items-center gap-3 border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal ${method === "razorpay" ? "border-ink" : "border-line"}`}>
+              <label className={`flex cursor-pointer items-center gap-3 border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${method === "razorpay" ? "border-ink" : "border-line"}`}>
                 <input type="radio" name="method" checked={method === "razorpay"} onChange={() => setMethod("razorpay")} />
                 <span>
                   <span className="block text-sm font-medium">Pay online</span>
@@ -203,7 +203,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
               </label>
             )}
             {codEnabled && (
-              <label className={`flex cursor-pointer items-center gap-3 border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal ${method === "cod" ? "border-ink" : "border-line"}`}>
+              <label className={`flex cursor-pointer items-center gap-3 border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${method === "cod" ? "border-ink" : "border-line"}`}>
                 <input type="radio" name="method" checked={method === "cod"} onChange={() => setMethod("cod")} />
                 <span>
                   <span className="block text-sm font-medium">Cash on delivery</span>
@@ -217,28 +217,28 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         </fieldset>
       </div>
 
-      <aside className="-mx-5 h-fit space-y-5 bg-mist p-5 sm:mx-0 sm:p-6 lg:sticky lg:top-24">
-        <h2 className="hidden font-display text-2xl lg:block">Order summary</h2>
+      <aside className="-mx-5 h-fit space-y-5 bg-cream p-5 sm:mx-0 sm:p-6 lg:sticky lg:top-24">
+        <h2 className="hidden font-serif text-2xl lg:block">Order summary</h2>
         <div className="hidden lg:block">{items}</div>
         <div className="lg:border-t lg:border-line lg:pt-4">
           {coupon ? (
-            <div className="flex items-start justify-between gap-3 rounded-xl border border-dashed border-signal-dark/60 bg-paper/70 px-3 py-2.5 text-sm">
+            <div className="flex items-start justify-between gap-3 border border-dashed border-gold-dark/60 bg-ivory/70 px-3 py-2.5 text-sm">
               <p>
                 <span className="font-mono font-medium">{coupon.code}</span> applied
                 <span className="block text-xs text-muted">{coupon.summary}</span>
                 {stale && (
-                  <button type="button" onClick={() => void applyCoupon(coupon.code)} className="mt-1 text-xs text-signal-dark underline underline-offset-4">
+                  <button type="button" onClick={() => void applyCoupon(coupon.code)} className="mt-1 text-xs text-gold-dark underline underline-offset-4">
                     {checking ? "Checking…" : "Your bag changed. Update the discount"}
                   </button>
                 )}
               </p>
-              <button type="button" onClick={() => setCoupon(null)} className="-my-1 shrink-0 px-1 py-1 text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+              <button type="button" onClick={() => setCoupon(null)} className="-my-1 shrink-0 px-1 py-1 text-xs uppercase tracking-[0.12em] text-muted underline-offset-4 hover:text-ink hover:underline">
                 Remove
               </button>
             </div>
           ) : (
             <div>
-              <label htmlFor="coupon" className="text-xs font-medium text-muted">Offer code</label>
+              <label htmlFor="coupon" className="text-xs uppercase tracking-[0.14em] text-muted">Offer code</label>
               <div className="mt-1.5 flex">
                 <input
                   id="coupon"
@@ -256,9 +256,9 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
                   enterKeyHint="done"
                   placeholder="Enter code"
                   aria-describedby={couponError ? "coupon-error" : undefined}
-                  className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 font-mono text-sm uppercase outline-none placeholder:font-sans placeholder:normal-case focus:border-signal-dark"
+                  className="min-w-0 flex-1 border border-line bg-white px-3 py-2.5 font-mono text-sm uppercase outline-none placeholder:font-sans placeholder:normal-case focus:border-gold-dark"
                 />
-                <button type="button" onClick={() => void applyCoupon(code)} disabled={!code.trim() || checking} className="shrink-0 border border-l-0 border-ink bg-ink px-4 text-[0.8rem] font-medium text-paper disabled:opacity-50">
+                <button type="button" onClick={() => void applyCoupon(code)} disabled={!code.trim() || checking} className="shrink-0 border border-l-0 border-ink bg-ink px-4 text-[0.7rem] uppercase tracking-[0.16em] text-ivory disabled:opacity-50">
                   {checking ? "…" : "Apply"}
                 </button>
               </div>
@@ -268,7 +268,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         </div>
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
-          {discount > 0 && <div className="flex justify-between text-signal-dark"><dt>Discount</dt><dd>−{formatPrice(discount)}</dd></div>}
+          {discount > 0 && <div className="flex justify-between text-gold-dark"><dt>Discount</dt><dd>−{formatPrice(discount)}</dd></div>}
           <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping ? formatPrice(shipping) : "Free"}</dd></div>
           {codFee > 0 && <div className="flex justify-between"><dt>COD fee</dt><dd>{formatPrice(codFee)}</dd></div>}
           <div className="flex justify-between border-t border-line pt-3 text-base font-medium">

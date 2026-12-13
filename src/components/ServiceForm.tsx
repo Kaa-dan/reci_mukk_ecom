@@ -4,7 +4,7 @@ import { services } from "@/lib/services";
 import { repairMessage, whatsappLink } from "@/lib/whatsapp";
 import { Icon } from "./Icon";
 
-const field = "mt-1.5 w-full rounded-xl border border-line bg-paper px-4 py-3 text-base font-normal outline-none focus:border-ink";
+const field = "mt-1.5 w-full border border-line bg-ivory px-4 py-3 text-base font-normal outline-none focus:border-ink";
 const label = "block text-sm font-medium";
 
 /** Writes the repair request as a WhatsApp message. Nothing is saved by the shop. */

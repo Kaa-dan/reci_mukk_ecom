@@ -114,14 +114,14 @@ export function CollectionView({
 
   const keep = search?.toString() ? `?${search.toString()}` : "";
   const pill = (on: boolean) =>
-    `shrink-0 rounded-full border px-4 py-2 text-[0.8rem] font-medium transition-colors ${
-      on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"
+    `shrink-0 rounded-full border px-4 py-2 text-[0.7rem] uppercase tracking-[0.16em] transition-colors ${
+      on ? "border-ink bg-ink text-ivory" : "border-line hover:border-ink"
     }`;
   const check = "h-4 w-4 accent-[var(--color-ink)]";
 
   return (
     <>
-      <nav aria-label="Categories" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
+      <nav aria-label="Categories" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
         <Link href={`/shop${keep}`} className={pill(!active)} aria-current={!active ? "page" : undefined}>All</Link>
         {categories.map((c) => (
           <Link key={c.slug} href={`/collections/${c.slug}${keep}`} className={pill(active === c.slug)} aria-current={active === c.slug ? "page" : undefined}>
@@ -131,8 +131,8 @@ export function CollectionView({
       </nav>
 
       {/* Toolbar sticks under the header while browsing */}
-      <div className="sticky top-16 z-20 -mx-5 mt-6 border-y sm:mt-8 border-line bg-paper/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
-        <div className="flex h-14 items-center justify-between gap-4 text-[0.8rem] font-medium">
+      <div className="sticky top-16 z-20 -mx-5 mt-6 border-y sm:mt-8 border-line bg-ivory/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
+        <div className="flex h-14 items-center justify-between gap-4 text-[0.72rem] uppercase tracking-[0.16em]">
           <button type="button" onClick={() => setDrawer(true)} className="-ml-2 flex h-11 items-center gap-2 px-2" aria-haspopup="dialog">
             <Icon name="filter" className="h-4 w-4" />
             Filter{filterCount ? ` (${filterCount})` : ""}
@@ -141,7 +141,7 @@ export function CollectionView({
             {list.length} {list.length === 1 ? "product" : "products"}
           </span>
           <div className="flex items-center gap-4">
-            <label className="relative flex h-11 items-center gap-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal">
+            <label className="relative flex h-11 items-center gap-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold">
               <span className="hidden sm:inline">Sort</span>
               <span className="flex items-center gap-1.5 text-ink" aria-hidden>
                 <span className="max-w-[9.5rem] truncate">{sorts[state.sort]}</span>
@@ -179,7 +179,7 @@ export function CollectionView({
       {chips.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {chips.map((c) => (
-            <button key={c.label} type="button" onClick={c.clear} className="flex min-h-9 items-center gap-2 bg-mist px-3 py-1.5 text-xs transition-colors hover:bg-wash" aria-label={`Remove filter ${c.label}`}>
+            <button key={c.label} type="button" onClick={c.clear} className="flex min-h-9 items-center gap-2 bg-cream px-3 py-1.5 text-xs transition-colors hover:bg-blush" aria-label={`Remove filter ${c.label}`}>
               {c.label}
               <Icon name="close" className="h-3 w-3" />
             </button>
@@ -195,7 +195,7 @@ export function CollectionView({
           <ProductGrid products={list} cols={cols} />
         ) : (
           <div className="py-24 text-center">
-            <p className="font-display text-3xl">Nothing here just yet</p>
+            <p className="font-serif text-3xl">Nothing here just yet</p>
             <p className="mt-3 text-muted">Try removing a filter to see more products.</p>
             <button type="button" onClick={() => set({ edit: undefined, connectivity: [], price: undefined, instock: false })} className="btn btn-outline mt-8">
               Clear filters
@@ -207,16 +207,16 @@ export function CollectionView({
       {drawer && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Filters">
           <div className="overlay-in absolute inset-0 bg-ink/40" onClick={() => setDrawer(false)} />
-          <aside className="drawer-r absolute inset-y-0 right-0 flex w-full flex-col bg-paper sm:max-w-sm">
+          <aside className="drawer-r absolute inset-y-0 right-0 flex w-full flex-col bg-ivory sm:max-w-sm">
             <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6 sm:py-5">
-              <h2 className="font-display text-2xl">Filter</h2>
+              <h2 className="font-serif text-2xl">Filter</h2>
               <button type="button" onClick={() => setDrawer(false)} aria-label="Close filters" className="-mr-2 p-2" autoFocus>
                 <Icon name="close" className="h-6 w-6" />
               </button>
             </div>
             <div className="flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-6 text-sm sm:px-6">
               <fieldset>
-                <legend className="eyebrow mb-2">Picks</legend>
+                <legend className="eyebrow mb-2">Edit</legend>
                 <div>
                   {Object.entries(editLabels).map(([k, label]) => (
                     <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3">

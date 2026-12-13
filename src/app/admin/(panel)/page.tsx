@@ -76,14 +76,14 @@ export default async function Dashboard() {
   return (
     <>
       <PageTitle>Dashboard</PageTitle>
-      <h2 className="mb-3 text-xs font-medium text-muted">Last 30 days</h2>
+      <h2 className="mb-3 text-xs uppercase tracking-[0.14em] text-muted">Last 30 days</h2>
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Revenue" value={formatPrice(month.revenue)} hint={`${month.count} orders`} />
         <Stat label="Gross profit" value={formatPrice(profit(month))} hint={marginOf(month) != null ? `${pct(marginOf(month)!)} margin` : "Add costs to see profit"} tone="green" />
         <Stat label="Average order" value={formatPrice(month.count ? month.revenue / month.count : 0)} />
         <Stat label="Discounts given" value={formatPrice(month.discount)} href="/admin/offers" />
       </ul>
-      <h2 className="mb-3 mt-8 text-xs font-medium text-muted">Now</h2>
+      <h2 className="mb-3 mt-8 text-xs uppercase tracking-[0.14em] text-muted">Now</h2>
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Ready to ship" value={toShip} href="/admin/orders?status=to_ship" tone={toShip ? "amber" : undefined} />
         <Stat label="Low or out of stock" value={low.length} href="/admin/inventory?filter=low" tone={low.length ? "red" : undefined} />
@@ -97,7 +97,7 @@ export default async function Dashboard() {
       )}
 
       <div className="mt-10 grid gap-6 xl:grid-cols-[2fr_1fr]">
-        <Card title="Recent orders" action={<Link href="/admin/orders" className="text-xs font-medium underline underline-offset-4">All orders</Link>}>
+        <Card title="Recent orders" action={<Link href="/admin/orders" className="text-xs uppercase tracking-[0.12em] underline underline-offset-4">All orders</Link>}>
           <div className="-mx-4 overflow-x-auto sm:-mx-6">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-line border-y border-line">
@@ -128,7 +128,7 @@ export default async function Dashboard() {
               {top.length === 0 && <li className="py-4 text-center text-muted">No sales yet.</li>}
             </ol>
           </Card>
-          <Card title="Restock soon" action={<Link href="/admin/inventory?filter=low" className="text-xs font-medium underline underline-offset-4">Inventory</Link>}>
+          <Card title="Restock soon" action={<Link href="/admin/inventory?filter=low" className="text-xs uppercase tracking-[0.12em] underline underline-offset-4">Inventory</Link>}>
             <ul className="divide-y divide-line text-sm">
               {low.slice(0, 8).map((p) => (
                 <li key={p.slug} className="flex justify-between gap-4 py-2.5">

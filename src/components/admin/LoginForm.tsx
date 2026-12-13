@@ -4,17 +4,17 @@ import { keepFormSubmit } from "./useKeepForm";
 import { useActionState } from "react";
 import { login } from "@/app/admin/actions";
 
-const input = "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none focus:border-signal-dark";
+const input = "w-full border border-line bg-white px-4 py-3 text-sm outline-none focus:border-gold-dark";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form onSubmit={keepFormSubmit(action)} className="mt-8 space-y-4">
-      <label className="block text-xs font-medium">
+      <label className="block text-xs uppercase tracking-[0.15em]">
         Email
         <input name="email" type="email" autoComplete="username" required className={`${input} mt-2`} />
       </label>
-      <label className="block text-xs font-medium">
+      <label className="block text-xs uppercase tracking-[0.15em]">
         Password
         <input name="password" type="password" autoComplete="current-password" required className={`${input} mt-2`} />
       </label>

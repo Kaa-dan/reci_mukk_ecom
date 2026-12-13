@@ -39,18 +39,18 @@ export default function SellScrapMobilePage() {
   );
   return (
     <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
-      <header className="rounded-3xl bg-wash px-6 py-12 sm:px-12 sm:py-20">
-        <h1 className="max-w-3xl font-display text-[2.75rem] leading-none sm:text-7xl">Sell your scrap mobile</h1>
+      <header className="bg-blush px-6 py-12 sm:px-12 sm:py-20">
+        <h1 className="max-w-3xl font-serif text-[2.75rem] leading-none sm:text-7xl">Sell your scrap mobile</h1>
         <p className="mb-8 mt-5 max-w-lg text-lg leading-relaxed text-ink/75">Dead, cracked or just old. Send us a few photos on WhatsApp and we&apos;ll reply with an offer.</p>
         {button}
       </header>
 
       <section className="pt-14 sm:pt-20">
-        <h2 className="font-display text-3xl sm:text-4xl">What we buy</h2>
+        <h2 className="font-serif text-3xl sm:text-4xl">What we buy</h2>
         <ul className="mt-6 grid gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
           {accepted.map(([t, d]) => (
             <li key={t}>
-              <h3 className="font-display text-lg">{t}</h3>
+              <h3 className="font-serif text-2xl">{t}</h3>
               <p className="mt-1 text-sm leading-relaxed text-muted">{d}</p>
             </li>
           ))}
@@ -59,25 +59,25 @@ export default function SellScrapMobilePage() {
 
       <div className="grid gap-14 pt-14 sm:pt-20 lg:grid-cols-2 lg:gap-20">
         <section>
-          <h2 className="font-display text-3xl sm:text-4xl">How it works</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl">How it works</h2>
           <ol className="mt-6 divide-y divide-line border-y border-line">
             {steps.map(([t, d], n) => (
               <li key={t} className="flex gap-5 py-5">
-                <span className="font-display text-lg text-signal-dark">{n + 1}</span>
+                <span className="font-serif text-2xl text-gold-dark">{n + 1}</span>
                 <div>
-                  <h3 className="font-display text-lg">{t}</h3>
+                  <h3 className="font-serif text-2xl">{t}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted">{d}</p>
                 </div>
               </li>
             ))}
           </ol>
         </section>
-        <section className="rounded-3xl bg-mist p-6 sm:p-8">
-          <h2 className="font-display text-3xl">Before you hand it over</h2>
+        <section className="bg-cream p-6 sm:p-8">
+          <h2 className="font-serif text-3xl">Before you hand it over</h2>
           <ul className="mt-6 space-y-4">
             {before.map((b) => (
               <li key={b} className="flex gap-3 leading-relaxed">
-                <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-signal-dark" />
+                <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" />
                 {b}
               </li>
             ))}

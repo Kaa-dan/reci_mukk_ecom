@@ -61,7 +61,7 @@ export default async function OffersPage() {
               const [label, tone] = statusBadge[s];
               const stats = byCode.get(c.code);
               return (
-                <tr key={c._id.toHexString()} className="hover:bg-paper">
+                <tr key={c._id.toHexString()} className="hover:bg-ivory">
                   <td className="p-3 align-top">
                     <Link href={`/admin/offers/${c._id.toHexString()}`} className="font-mono font-medium hover:underline">{c.code}</Link>
                     {c.featured && <span className="ml-2"><Badge tone="amber">Featured</Badge></span>}
@@ -84,7 +84,7 @@ export default async function OffersPage() {
                   <td className="hidden p-3 text-right align-top sm:table-cell">
                     <form action={toggleCoupon}>
                       <input type="hidden" name="id" value={c._id.toHexString()} />
-                      <button type="submit" className="text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+                      <button type="submit" className="text-xs uppercase tracking-[0.1em] text-muted underline-offset-4 hover:text-ink hover:underline">
                         {c.active ? "Turn off" : "Turn on"}
                       </button>
                     </form>

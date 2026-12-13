@@ -89,7 +89,7 @@ export function ImageUploader({
       return next;
     });
 
-  const btn = "flex h-8 w-8 items-center justify-center bg-paper/95 text-sm shadow-sm hover:bg-ink hover:text-paper disabled:opacity-30";
+  const btn = "flex h-8 w-8 items-center justify-center bg-ivory/95 text-sm shadow-sm hover:bg-ink hover:text-ivory disabled:opacity-30";
 
   return (
     <div>
@@ -98,17 +98,17 @@ export function ImageUploader({
       ))}
       <ul className={`grid gap-3 ${max === 1 ? "grid-cols-1 sm:max-w-md" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
         {urls.map((u, i) => (
-          <li key={u} className={`group relative ${aspect} overflow-hidden rounded-xl border border-line bg-mist`}>
+          <li key={u} className={`group relative ${aspect} overflow-hidden border border-line bg-cream`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary upload */}
             <img src={u} alt="" className="h-full w-full object-cover" />
-            {max > 1 && i === 0 && <span className="absolute left-2 top-2 bg-ink px-2 py-0.5 text-[0.7rem] font-medium text-paper">Main</span>}
+            {max > 1 && i === 0 && <span className="absolute left-2 top-2 bg-ink px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.12em] text-ivory">Main</span>}
             <div className="absolute inset-x-2 bottom-2 flex justify-between gap-1">
               {max > 1 ? (
                 <div className="flex gap-1">
                   <button type="button" className={btn} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Move earlier">←</button>
                   <button type="button" className={btn} onClick={() => move(i, i + 1)} disabled={i === urls.length - 1} aria-label="Move later">→</button>
                   {i > 0 && (
-                    <button type="button" className={`${btn} w-auto px-2 text-[0.7rem] font-medium`} onClick={() => move(i, 0)}>
+                    <button type="button" className={`${btn} w-auto px-2 text-[0.62rem] uppercase tracking-[0.1em]`} onClick={() => move(i, 0)}>
                       Main
                     </button>
                   )}
@@ -121,8 +121,8 @@ export function ImageUploader({
           </li>
         ))}
         {Array.from({ length: pending }, (_, i) => (
-          <li key={`p${i}`} className={`flex ${aspect} items-center justify-center rounded-xl border border-dashed border-line bg-mist/50`}>
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-signal-dark" aria-label="Uploading" />
+          <li key={`p${i}`} className={`flex ${aspect} items-center justify-center border border-dashed border-line bg-cream/50`}>
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-gold-dark" aria-label="Uploading" />
           </li>
         ))}
         {room > 0 && (
@@ -138,10 +138,10 @@ export function ImageUploader({
                 setOver(false);
                 void add([...e.dataTransfer.files]);
               }}
-              className={`flex ${aspect} cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-center text-xs text-muted transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal ${over ? "border-ink bg-mist" : "border-line hover:border-ink"}`}
+              className={`flex ${aspect} cursor-pointer flex-col items-center justify-center gap-2 border border-dashed p-4 text-center text-xs text-muted transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${over ? "border-ink bg-cream" : "border-sand hover:border-ink"}`}
             >
               <span className="text-2xl leading-none text-ink">+</span>
-              <span className="text-ink">{urls.length ? "Add" : "Upload"}</span>
+              <span className="uppercase tracking-[0.12em] text-ink">{urls.length ? "Add" : "Upload"}</span>
               <span>or drop {max === 1 ? "an image" : "photos"} here</span>
               <input
                 ref={input}

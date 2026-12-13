@@ -5,33 +5,24 @@ import { HeroBanners } from "@/components/HeroBanners";
 import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductRow } from "@/components/ProductCard";
-import { Promises } from "@/components/Promises";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import type { Product } from "@/lib/products";
 import { getCategories, getProducts } from "@/lib/server/catalog";
 import { getStorefrontContent } from "@/lib/server/content";
-import { formatPrice } from "@/lib/site";
+import { promises } from "@/lib/site";
 import { scrapMessage } from "@/lib/whatsapp";
 
-const wrap = "mx-auto max-w-[90rem] px-5 sm:px-8";
-const h2 = "font-display text-[2rem] leading-[1.05] sm:text-5xl";
-
-/** A product tile in the hero: the artwork, with its name and price on the tile. */
-function HeroTile({ product, className = "", sizes }: { product: Product; className?: string; sizes: string }) {
+function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string; link?: { href: string; label: string } }) {
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className={`group relative block overflow-hidden rounded-3xl ${className}`}
-      style={{ background: product.tint }}
-    >
-      <div className="absolute inset-x-0 bottom-12 top-0 transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.05]">
-        <ProductArt product={product} sizes={sizes} priority />
-      </div>
-      <p className="absolute inset-x-2 bottom-2 flex items-baseline justify-between gap-3 rounded-2xl bg-paper/90 px-3.5 py-2.5 text-sm">
-        <span className="truncate font-medium">{product.name}</span>
-        <span className="shrink-0 text-muted max-sm:hidden">{formatPrice(product.price)}</span>
-      </p>
-    </Link>
+    <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 className="mt-3 font-serif text-[2.1rem] font-normal leading-tight sm:text-5xl">{title}</h2>
+      {link && (
+        <Link href={link.href} className="link-u link-u-on mt-5 text-[0.7rem] uppercase tracking-[0.2em]">
+          {link.label}
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -41,69 +32,94 @@ export default async function Home() {
   const shown = categories.filter((c) => c.image || all.some((p) => p.category === c.slug));
   const bestsellers = all.filter((p) => p.bestseller);
   const newIn = [...all.filter((p) => p.isNew), ...all.filter((p) => !p.isNew)].slice(0, 8);
-  const under = all.filter((p) => p.price < 2000);
+  const budget = all.filter((p) => p.price < 2000);
+  const gallery = [...all].sort((a, b) => a.slug.localeCompare(b.slug)).slice(0, 6);
 
   // One product from each of three categories, bestsellers first.
-  const tiles: Product[] = [];
+  const heroItems: Product[] = [];
   for (const p of [...bestsellers, ...all]) {
-    if (tiles.length < 3 && !tiles.some((t) => t.category === p.category)) tiles.push(p);
+    if (heroItems.length < 3 && !heroItems.some((t) => t.category === p.category)) heroItems.push(p);
   }
-  // The spec sheet shows a real product, so the numbers are always true to the catalogue.
+  // A real product, so the specs are always true to the catalogue.
   const spec = all.find((p) => p.category === "chargers" && p.details.length > 2) ?? all.find((p) => p.details.length > 2);
 
   return (
     <>
-      {/* Hero: banners from the admin when there are any, otherwise product tiles */}
+      {/* Hero: banners from the admin when there are any, otherwise the studio image */}
       {hero.length ? (
         <HeroBanners banners={hero} />
       ) : (
-        <section className={`${wrap} grid gap-8 pt-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-12 lg:pt-8`}>
-          <div className="fade-up">
-            <h1 className="font-display text-[2.9rem] leading-[0.98] sm:text-7xl xl:text-[5.5rem]">
-              Good gadgets.
-              <br />
-              No guesswork.
-            </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-muted sm:mt-6">
-              Earbuds, headsets, mics, speakers, chargers and watches, with the specs that matter listed first.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3 sm:mt-9">
-              <Link href="/shop" className="btn btn-dark max-sm:flex-1">Shop all gadgets</Link>
-              <Link href="/shop?edit=bestsellers" className="btn btn-outline max-sm:flex-1">Bestsellers</Link>
+      <section className="relative isolate overflow-hidden bg-cream">
+        <div className="relative flex aspect-[4/3] items-center sm:aspect-[16/10] lg:aspect-auto lg:h-[calc(100svh-7.25rem)] lg:max-h-[860px] lg:min-h-[560px] lg:justify-end">
+          <div className="flex h-full w-full items-center justify-center px-2 lg:w-[60%] lg:px-8">
+            {heroItems.map((p, i) => (
+              <Link key={p.slug} href={`/products/${p.slug}`} aria-label={p.name} className={`relative block aspect-[4/5] shrink-0 ${i === 0 ? "order-2 z-10 w-[44%]" : i === 1 ? "order-1 -mr-[6%] w-[34%]" : "order-3 -ml-[6%] w-[34%]"}`}>
+                <ProductArt product={p} bare priority sizes="(min-width: 1024px) 28vw, 45vw" />
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center">
+          <div className="mx-auto w-full max-w-[90rem] px-5 pb-12 pt-8 sm:px-8 lg:py-0">
+            <div className="fade-up max-w-xl lg:pointer-events-auto lg:max-w-[38%]">
+              <p className="eyebrow">
+                <span className="whitespace-nowrap">Gadgets ·</span> <span className="whitespace-nowrap">Repairs ·</span>{" "}
+                <span className="whitespace-nowrap">Scrap mobiles</span>
+              </p>
+              <h1 className="mt-4 font-serif text-[3rem] font-normal leading-[0.98] sm:text-7xl lg:mt-5 lg:text-6xl xl:text-[5rem]">
+                Good gadgets.
+                <br />
+                <em className="text-gold-dark">No</em> guesswork.
+              </h1>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-ink/75 sm:text-lg lg:mt-6">
+                Earbuds, headsets, mics, speakers, chargers and watches, with the specs that matter listed first.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3 lg:mt-9">
+                <Link href="/shop" className="btn btn-dark max-sm:flex-1">
+                  Shop <span className="max-sm:hidden">the collection</span><span className="sm:hidden">now</span>
+                </Link>
+                <Link href="/shop?edit=bestsellers" className="btn btn-outline max-sm:flex-1 lg:bg-ivory/40 lg:backdrop-blur-sm">Bestsellers</Link>
+              </div>
             </div>
           </div>
-          {tiles.length === 3 && (
-            <div className="grid h-[26rem] grid-cols-2 grid-rows-2 gap-3 sm:h-[34rem] sm:gap-4 lg:h-[min(calc(100svh-9.5rem),44rem)] lg:min-h-[32rem]">
-              <HeroTile product={tiles[0]} className="row-span-2" sizes="(min-width: 1024px) 28vw, 50vw" />
-              <HeroTile product={tiles[1]} sizes="(min-width: 1024px) 28vw, 50vw" />
-              <HeroTile product={tiles[2]} sizes="(min-width: 1024px) 28vw, 50vw" />
-            </div>
-          )}
-        </section>
+        </div>
+      </section>
       )}
 
+      {/* Promise strip */}
+      <section aria-label="Our promise" className="border-b border-line">
+        <ul className="no-scrollbar mx-auto flex max-w-[90rem] snap-x gap-10 overflow-x-auto px-5 py-5 sm:px-8 lg:justify-between">
+          {promises.map((p) => (
+            <li key={p.title} className="flex shrink-0 snap-start items-center gap-3 text-[0.7rem] uppercase tracking-[0.18em]">
+              <Icon name={p.icon} className="h-5 w-5 text-gold-dark" />
+              {p.title}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* Categories */}
-      <section className={`reveal ${wrap} pt-16 sm:pt-24`}>
-        <h2 className={h2}>Shop by category</h2>
-        <ul className={`mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:grid-cols-3 sm:gap-4 ${shown.length === 5 ? "lg:grid-cols-5" : shown.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-4"}`}>
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-16 sm:px-8 sm:pt-24">
+        <SectionHead eyebrow="Shop by category" title="Find what you need" />
+        <ul className={`no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:px-0 ${shown.length === 5 ? "lg:grid-cols-5" : shown.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-4"}`}>
           {shown.map((c) => {
-            const items = all.filter((p) => p.category === c.slug);
-            const cover = items.find((p) => !tiles.includes(p)) ?? items[0];
+            const cover = all.find((p) => p.category === c.slug && p.bestseller) ?? all.find((p) => p.category === c.slug);
+            const count = all.filter((p) => p.category === c.slug).length;
             return (
-              <li key={c.slug}>
-                <Link href={`/collections/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-mist">
-                  <div className="relative aspect-square overflow-hidden" style={{ background: cover?.tint }}>
-                    <div className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.06]">
-                      {c.image ? <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" /> : cover && <ProductArt product={cover} sizes="(min-width: 1024px) 25vw, 50vw" />}
+              <li key={c.slug} className="w-[62%] shrink-0 snap-start sm:w-auto">
+                <Link href={`/collections/${c.slug}`} className="group block">
+                  <div className="img-fade relative aspect-[3/4] overflow-hidden bg-cream">
+                    <div className="relative h-full w-full transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.06]">
+                      {c.image ? <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 25vw, 60vw" className="object-cover" /> : cover && <ProductArt product={cover} sizes="(min-width: 1024px) 25vw, 60vw" />}
                     </div>
                   </div>
-                  <div className="flex flex-1 items-start justify-between gap-2 p-4">
-                    <div>
-                      <h3 className="font-display text-lg leading-tight">{c.name}</h3>
-                      <p className="mt-1 text-sm leading-snug text-muted max-sm:hidden">{c.blurb}</p>
-                    </div>
-                    <Icon name="arrow" className="mt-0.5 h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                  <div className="mt-4 flex items-baseline justify-between">
+                    <p className="font-serif text-2xl">{c.name}</p>
+                    <span className="text-xs text-muted">{count}</span>
                   </div>
+                  <p className="mt-1 flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-ink">
+                    Shop now <Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+                  </p>
                 </Link>
               </li>
             );
@@ -111,61 +127,94 @@ export default async function Home() {
         </ul>
       </section>
 
-      {/* Repairs and scrap mobiles */}
-      <section className={`reveal ${wrap} grid gap-4 pt-16 sm:pt-24 lg:grid-cols-2`}>
-        <div className="flex flex-col items-start rounded-3xl bg-mist p-6 sm:p-10">
-          <Icon name="wrench" className="h-8 w-8 text-signal-dark" />
-          <h2 className="mt-6 font-display text-3xl leading-tight sm:text-4xl">Mobile service</h2>
-          <p className="mb-8 mt-3 max-w-md leading-relaxed text-muted">Broken screen, tired battery or a phone that won&apos;t charge? Tell us the model and the problem on WhatsApp.</p>
-          <Link href="/mobile-service" className="btn btn-dark mt-auto max-sm:w-full">Book a repair</Link>
+      {/* Edits carousel */}
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
+        <div className="mb-2 text-center">
+          <p className="eyebrow">Most loved</p>
         </div>
-        <div className="flex flex-col items-start rounded-3xl bg-wash p-6 sm:p-10">
-          <Icon name="phone" className="h-8 w-8 text-signal-dark" />
-          <h2 className="mt-6 font-display text-3xl leading-tight sm:text-4xl">Sell your scrap mobile</h2>
-          <p className="mb-8 mt-3 max-w-md leading-relaxed text-ink/75">Dead, cracked or just old. Send us a few photos on WhatsApp and we&apos;ll reply with an offer.</p>
-          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-4 max-sm:w-full">
-            <WhatsAppLink message={scrapMessage} className="btn btn-dark max-sm:w-full">Sell on WhatsApp</WhatsAppLink>
-            <Link href="/sell-scrap-mobile" className="link-u link-u-on text-sm font-medium">How it works</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Product tabs */}
-      <section className={`reveal ${wrap} pt-16 sm:pt-24`}>
         <TabbedCarousel
           tabs={[
             { label: "Bestsellers", content: <ProductRow products={bestsellers} /> },
             { label: "New in", content: <ProductRow products={newIn} /> },
-            { label: `Under ${formatPrice(2000)}`, content: <ProductRow products={under} /> },
+            { label: "Under ₹2,000", content: <ProductRow products={budget} /> },
           ].filter((t) => t.content.props.products.length)}
         />
       </section>
 
-      {/* Spec sheet for one product */}
+      {/* Editorial split: one product's specs */}
       {spec && (
-        <section className={`reveal ${wrap} pt-16 sm:pt-24`}>
-          <div className="grid overflow-hidden rounded-3xl bg-ink text-paper lg:grid-cols-2">
-            <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[36rem]" style={{ background: spec.tint }}>
-              <ProductArt product={spec} sizes="(min-width: 1024px) 50vw, 100vw" />
-            </div>
-            <div className="flex flex-col justify-center px-6 py-10 sm:px-12 sm:py-14 lg:px-16">
-              <h2 className={h2}>{spec.name}</h2>
-              <p className="mt-4 max-w-md leading-relaxed text-paper/75">{spec.description}</p>
-              <ul className="mt-8 divide-y divide-paper/15 border-y border-paper/15">
-                {spec.details.map((d) => <li key={d} className="py-3.5">{d}</li>)}
-              </ul>
-              <div className="mt-8 flex flex-wrap items-center gap-5">
-                <Link href={`/products/${spec.slug}`} className="btn btn-light">View product</Link>
-                <span className="text-lg">{formatPrice(spec.price)}</span>
-              </div>
-            </div>
+      <section className="reveal mt-20 bg-cream sm:mt-28">
+        <div className="mx-auto grid max-w-[90rem] lg:grid-cols-2">
+          <div className="relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[720px]">
+            <div className="absolute inset-0"><ProductArt product={spec} sizes="(min-width: 1024px) 50vw, 100vw" /></div>
           </div>
-        </section>
+          <div className="flex flex-col justify-center px-5 py-14 sm:px-12 sm:py-16 lg:px-20">
+            <p className="eyebrow">Specs up front</p>
+            <h2 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-6xl">{spec.name}</h2>
+            <p className="mt-6 max-w-md leading-relaxed text-muted">{spec.description}</p>
+            <ol className="mt-10 max-w-md divide-y divide-line border-y border-line">
+              {spec.details.slice(0, 4).map((d, i) => (
+                <li key={d} className="flex items-baseline gap-4 py-4 sm:gap-6">
+                  <span className="font-serif text-xl text-gold-dark">{`0${i + 1}`}</span>
+                  <span className="font-serif text-2xl">{d}</span>
+                </li>
+              ))}
+            </ol>
+            <Link href={`/products/${spec.slug}`} className="link-u link-u-on mt-10 self-start text-[0.7rem] uppercase tracking-[0.2em]">
+              View product
+            </Link>
+          </div>
+        </div>
+      </section>
       )}
 
-      <section className={`reveal ${wrap} pt-16 sm:pt-24`}>
-        <h2 className={`${h2} mb-7 sm:mb-9`}>Buying from us</h2>
-        <Promises />
+      {/* Scrap mobiles: picture and copy side by side */}
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
+        <div className="grid overflow-hidden bg-blush/50 lg:grid-cols-[1.4fr_1fr]">
+          <div className="relative flex aspect-[4/3] items-center justify-center bg-blush/60">
+            <svg viewBox="0 0 400 300" className="h-full w-full" role="img" aria-label="Illustration of an old phone with a cracked screen">
+              <ellipse cx="200" cy="272" rx="90" ry="8" fill="#2a2320" opacity="0.1" />
+              <g transform="rotate(-8 200 150)">
+                <rect x="140" y="32" width="120" height="232" rx="20" fill="#3a302b" />
+                <rect x="149" y="44" width="102" height="208" rx="12" fill="#5d4f45" />
+                <rect x="184" y="51" width="32" height="5" rx="2.5" fill="#2a2320" />
+                <path d="M251 84l-34 22 8 20-30 12 6 26-28 10m22-36l-24-14-22 8m66-26l-6-30m6 30l26 22m-50 34l22 24 26-4" fill="none" stroke="#fbf8f3" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.85" />
+              </g>
+            </svg>
+          </div>
+          <div className="flex flex-col justify-center px-5 py-10 sm:px-12 sm:py-12 lg:px-14">
+            <p className="eyebrow">Sell to us</p>
+            <h2 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-6xl">
+              Sell your <em className="text-gold-dark">scrap mobile</em>
+            </h2>
+            <p className="mt-5 max-w-sm leading-relaxed text-muted">
+              Dead, cracked or just old. Send us a few photos on WhatsApp and we&apos;ll reply with an offer.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-5 sm:mt-9">
+              <WhatsAppLink message={scrapMessage} className="btn btn-dark max-sm:w-full">Sell on WhatsApp</WhatsAppLink>
+              <Link href="/sell-scrap-mobile" className="link-u link-u-on text-[0.7rem] uppercase tracking-[0.2em]">How it works</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Product gallery */}
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
+        <SectionHead eyebrow="The range" title="More to explore" link={{ href: "/shop", label: "Shop all" }} />
+        <ul className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:grid-cols-6">
+          {gallery.map((p, i) => (
+            <li key={p.slug}>
+              <Link href={`/products/${p.slug}`} className="group relative block aspect-square overflow-hidden bg-cream">
+                <div className="relative h-full w-full transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-110">
+                  <ProductArt product={p} variant={i % 2} sizes="(min-width: 1024px) 16vw, 33vw" />
+                </div>
+                <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-[0.65rem] uppercase tracking-[0.2em] text-ivory opacity-0 transition-all duration-500 group-hover:bg-ink/30 group-hover:opacity-100">
+                  Shop
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

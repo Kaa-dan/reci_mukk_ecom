@@ -43,7 +43,7 @@ export function CouponForm({ coupon }: { coupon?: CouponFormValues }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelCls}>
             Code
-            <input name="code" required defaultValue={c?.code} placeholder="GADGET10" autoCapitalize="characters" className={`${inputCls} font-mono uppercase`} />
+            <input name="code" required defaultValue={c?.code} placeholder="AURA10" autoCapitalize="characters" className={`${inputCls} font-mono uppercase`} />
             <span className={hintCls}>What shoppers type at checkout. Letters, numbers, - and _.</span>
           </label>
           <label className={labelCls}>
@@ -58,7 +58,7 @@ export function CouponForm({ coupon }: { coupon?: CouponFormValues }) {
         <fieldset className="flex flex-wrap gap-2">
           <legend className="sr-only">Type</legend>
           {([["percent", "Percentage off"], ["flat", "Fixed amount off"], ["free_shipping", "Free shipping"]] as const).map(([k, l]) => (
-            <label key={k} className={`flex min-h-11 cursor-pointer items-center gap-2 border px-4 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal ${type === k ? "border-ink bg-ink text-paper" : "border-line"}`}>
+            <label key={k} className={`flex min-h-11 cursor-pointer items-center gap-2 border px-4 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${type === k ? "border-ink bg-ink text-ivory" : "border-line"}`}>
               <input type="radio" name="type" value={k} checked={type === k} onChange={() => setType(k)} className="sr-only" />
               {l}
             </label>
@@ -83,7 +83,7 @@ export function CouponForm({ coupon }: { coupon?: CouponFormValues }) {
           </label>
         </div>
         {type !== "free_shipping" && v > 0 && (
-          <p className="mt-4 bg-mist/60 px-3 py-2 text-sm">
+          <p className="mt-4 bg-cream/60 px-3 py-2 text-sm">
             On a {formatPrice(example)} order the shopper saves <b className="font-medium">{formatPrice(off)}</b> and pays {formatPrice(example - off)}.
           </p>
         )}

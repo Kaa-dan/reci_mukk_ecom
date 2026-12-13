@@ -5,7 +5,7 @@ import { productImages } from "@/lib/renders";
 // Gadget illustrations drawn in SVG, so the store looks finished before
 // photography is ready. As soon as a product has a photo, the photo is used.
 
-const C = { mist: "#e9ebe8", body: "#24292d", dark: "#14171a", edge: "#3c4349", light: "#f7f8f7", grey: "#b9c0c2", mid: "#8b9396", signal: "#ff5a1f" };
+const C = { mist: "#ebe2d7", body: "#3a302b", dark: "#2a2320", edge: "#5d4f45", light: "#fffdf9", grey: "#d9c8b4", mid: "#a8957f", signal: "#b08d57" };
 
 const drawings = {
   earbuds: (
@@ -200,11 +200,14 @@ export function ProductArt({
   variant = 0,
   priority = false,
   sizes = "(min-width: 1024px) 25vw, 50vw",
+  bare = false,
 }: {
   product: ProductArtInfo;
   variant?: number;
   priority?: boolean;
   sizes?: string;
+  /** Draw without a background, to sit on a coloured section. */
+  bare?: boolean;
 }) {
   const images = productImages(product);
   const src = images[Math.min(variant, images.length - 1)];
@@ -225,8 +228,8 @@ export function ProductArt({
   const transform = variant === 1 ? "translate(200 250) scale(1.4) translate(-200 -235)" : variant === 2 ? "rotate(-14 200 250)" : undefined;
 
   return (
-    <svg viewBox="0 0 400 500" className="h-full w-full" role="img" aria-label={`Illustration of ${product.name}`} style={{ background: product.tint }}>
-      <ellipse cx={200} cy={446} rx={126} ry={10} fill="#14171a" opacity={variant ? 0 : 0.1} />
+    <svg viewBox="0 0 400 500" className="h-full w-full" role="img" aria-label={`Illustration of ${product.name}`} style={{ background: bare ? undefined : `color-mix(in srgb, ${product.tint} 30%, var(--color-cream))` }}>
+      <ellipse cx={200} cy={446} rx={126} ry={10} fill="#2a2320" opacity={variant ? 0 : 0.1} />
       <g transform={transform}>{drawings[drawing]}</g>
     </svg>
   );
